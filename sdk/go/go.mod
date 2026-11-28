@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/kode4food/argyll/engine v0.0.0-20261127122821-9d277573be02
-	github.com/kode4food/timebox v0.5.1-0.20261128092604-3d8e4cba7996
+	github.com/kode4food/timebox v0.5.1-0.20261128131043-72725bb74336
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/tools v0.53.0

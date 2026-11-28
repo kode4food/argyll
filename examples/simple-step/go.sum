@@ -18,6 +18,8 @@ github.com/kode4food/timebox v0.5.1-0.20261127115456-d99482dcddaa h1:Zu0GKcroGdF
 github.com/kode4food/timebox v0.5.1-0.20261127115456-d99482dcddaa/go.mod h1:9pldjQPvnOV1syPyYTl6PtmmEmzFZ21/o+7dGjKiFlQ=
 github.com/kode4food/timebox v0.5.1-0.20261128092604-3d8e4cba7996 h1:3CN/6kHJNTld+acz2eqvRRR6zSvUgeF9Ob0nNdeCaAw=
 github.com/kode4food/timebox v0.5.1-0.20261128092604-3d8e4cba7996/go.mod h1:9pldjQPvnOV1syPyYTl6PtmmEmzFZ21/o+7dGjKiFlQ=
+github.com/kode4food/timebox v0.5.1-0.20261128131043-72725bb74336 h1:yFEYUOUk3mnCN96RcRBmoKZYzmenOFBeZPXx05UaIGQ=
+github.com/kode4food/timebox v0.5.1-0.20261128131043-72725bb74336/go.mod h1:9pldjQPvnOV1syPyYTl6PtmmEmzFZ21/o+7dGjKiFlQ=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
