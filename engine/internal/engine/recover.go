@@ -26,13 +26,10 @@ const recoverPageSize = 500
 func (e *Engine) RecoverFlows() error {
 	now := e.Now()
 	count := 0
-	for _, status := range []string{
-		events.FlowStatusActive,
-		events.ChildStatusPrefix + events.FlowStatusActive,
-	} {
+	for _, typ := range []timebox.ID{events.FlowPrefix, events.ChildFlowPrefix} {
 		q := timebox.StatusQuery{
-			Status: status,
-			Type:   events.FlowPrefix,
+			Status: events.FlowStatusActive,
+			Type:   typ,
 			Limit:  recoverPageSize,
 		}
 		for {

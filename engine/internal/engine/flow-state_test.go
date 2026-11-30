@@ -341,6 +341,23 @@ func TestGetStatusFailed(t *testing.T) {
 	})
 }
 
+func TestGetStatusChild(t *testing.T) {
+	for _, status := range []api.FlowStatus{
+		api.FlowActive, api.FlowCompleted, api.FlowFailed,
+	} {
+		t.Run(string(status), func(t *testing.T) {
+			helpers.WithTestEnv(t, func(env *helpers.TestEngineEnv) {
+				fid := api.FlowID("parent:sub:" + string(status))
+				assert.NoError(t, env.SeedFlow(fid, status, nil))
+
+				res, err := env.Engine.GetFlowStatus(fid)
+				assert.NoError(t, err)
+				assert.Equal(t, status, res)
+			})
+		})
+	}
+}
+
 func TestGetStatusNotFound(t *testing.T) {
 	helpers.WithEngine(t, func(eng *engine.Engine) {
 		_, err := eng.GetFlowStatus("nonexistent")

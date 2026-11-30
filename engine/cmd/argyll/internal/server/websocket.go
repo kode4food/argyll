@@ -468,6 +468,9 @@ func stringsToID(parts []string) (timebox.AggregateID, bool) {
 			return timebox.NewAggregateType(timebox.ID(parts[0])), true
 		}
 	case 2:
+		if parts[0] == events.FlowPrefix {
+			return events.FlowKey(parts[1]), parts[1] != ""
+		}
 		return timebox.NewAggregateID(
 			timebox.ID(parts[0]), timebox.ID(parts[1]),
 		), parts[0] != "" && parts[1] != ""

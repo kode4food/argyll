@@ -12,10 +12,10 @@ Required `first` and `last` need a value and can fail with empty init. `some` an
 
 ## Flow outcome and settlement
 
-`get_flow_status` reports `active`, `completed`, or `failed`. A completed or failed Flow can still have work, child Flows, or compensation settling. Use `get_flow` and inspect `deactivated_at` to determine whether settlement has finished. `query_flows` with status `active` selects that outcome, not every Flow awaiting deactivation.
+`get_flow_status` and `query_flows` report `active` until the Flow deactivates, then `completed` or `failed`. `get_flow` reports the outcome as soon as the Flow turns terminal, while work, child Flows, or compensation may still be settling; `deactivated_at` is set once settlement finishes. `query_flows` lists root Flows only.
 
 ## Feeds and metrics
 
 Each Flow, including a child Flow, reads Feed snapshots taken at its own start. Later Feed folds do not change those inputs. Feed sources and Space membership are fixed by the plan. Changing a Feed's seed, fold, Attributes, or Space starts a new version at its seed; already planned Flows continue folding into the old version.
 
-Ordinary outputs fold when their Step completes. Outputs of compensatable Steps fold at Flow deactivation, retaining only uncompensated work. Metrics can fold earlier at Step completion, failure, or predicate/match skip; nested-flow metrics wait for all children to deactivate. A Feed watching both outputs and metrics can therefore receive separate contributions. Fold order follows transaction commits, not Step completion order. A failed fold leaves the Feed unchanged and does not fail the Flow; inspect Flow events for fold errors.
+Ordinary outputs fold when their Step completes. Outputs of compensatable Steps fold at Flow deactivation, retaining only uncompensated work. Metrics can fold earlier at Step completion, failure, or predicate/match skip; nested-flow metrics wait for all children to deactivate. A Feed watching both outputs and metrics can therefore receive separate contributions. Fold order follows transaction commits, not Step completion order. A failed fold leaves the Feed unchanged and does not fail the Flow.

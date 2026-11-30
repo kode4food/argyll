@@ -165,8 +165,7 @@ func TestRecoverDispatchPeer(t *testing.T) {
 		}()
 
 		require.NoError(t,
-			env.Engine.UpdateStepHealth(st.ID, api.HealthUnhealthy, "starter offline"),
-		)
+			env.Engine.UpdateStepHealth(st.ID, api.HealthUnhealthy, "starter offline"))
 		require.NoError(t, peer.UpdateStepHealth(st.ID, api.HealthHealthy, ""))
 		require.NoError(t, env.Engine.Start())
 

@@ -26,6 +26,13 @@ func TestSDKGuidance(t *testing.T) {
 	assert.Contains(t, openAPIText, "required.match")
 }
 
+func TestServerInstructions(t *testing.T) {
+	c := newClient(t, mcp.NewServer("http://example", nil))
+
+	inst := c.InitializeResult().Instructions
+	assert.Contains(t, inst, getResourceText(t, c, "/engine/semantics"))
+}
+
 func TestStepPrompt(t *testing.T) {
 	c := newClient(t, mcp.NewServer("http://example", nil))
 

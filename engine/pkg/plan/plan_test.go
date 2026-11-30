@@ -158,8 +158,7 @@ func TestCollectNoneInitBlocked(t *testing.T) {
 		map[api.StepID][]api.Name{
 			consumer.ID: {"data"},
 		},
-		pl.Excluded.Blocked,
-	)
+		pl.Excluded.Blocked)
 }
 
 func TestBlockedProviderNoDownstream(t *testing.T) {
@@ -218,8 +217,7 @@ func TestCollectFirstPrunesProvider(t *testing.T) {
 		map[api.StepID][]api.Name{
 			provider.ID: {"data"},
 		},
-		pl.Excluded.Satisfied,
-	)
+		pl.Excluded.Satisfied)
 }
 
 func TestInitPrunesProviders(t *testing.T) {
@@ -793,8 +791,7 @@ func TestProvidersWithInit(t *testing.T) {
 			map[api.StepID][]api.Name{
 				"provider-with-input": {"product_id"},
 			},
-			withoutInitExcluded.Missing,
-		)
+			withoutInitExcluded.Missing)
 		assert.Empty(t, withoutInitExcluded.Satisfied)
 	}
 }

@@ -143,22 +143,10 @@ func TestFlowDeactivatedIndex(t *testing.T) {
 	}
 }
 
-func TestChildFlowIndex(t *testing.T) {
-	data, err := json.Marshal(api.FlowDeactivatedEvent{
-		FlowID: "parent:step:token",
-		Status: api.FlowFailed,
-	})
-	assert.NoError(t, err)
-
-	indexes := events.FlowIndexer([]*timebox.Event{{
-		AggregateID: events.FlowKey("parent:step:token"),
-		Type:        timebox.EventType(api.EventTypeFlowDeactivated),
-		Data:        data,
-	}})
-
-	if assert.Len(t, indexes, 1) {
-		assert.Equal(t, events.ChildStatusPrefix+string(api.FlowFailed), *indexes[0].Status)
-	}
+func TestChildFlowKey(t *testing.T) {
+	assert.Equal(t, timebox.ID(events.FlowPrefix), events.FlowKey("parent").Type)
+	assert.Equal(t,
+		timebox.ID(events.ChildFlowPrefix), events.FlowKey("parent:step:token").Type)
 }
 
 func TestParseFlowID(t *testing.T) {
@@ -169,6 +157,7 @@ func TestParseFlowID(t *testing.T) {
 		ok   bool
 	}{
 		{name: "valid", id: events.FlowKey("test-flow"), want: "test-flow", ok: true},
+		{name: "child", id: events.FlowKey("p:s:t"), want: "p:s:t", ok: true},
 		{name: "wrong prefix", id: timebox.NewAggregateID("step", "test-flow"), ok: false},
 		{name: "empty flow id", id: events.FlowKey(""), ok: false},
 		{name: "underscore", id: events.FlowKey("_"), want: "_", ok: true},

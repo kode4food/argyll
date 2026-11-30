@@ -16,10 +16,7 @@ const (
 	FlowStatusActive    = "active"
 	FlowStatusCompleted = "completed"
 	FlowStatusFailed    = "failed"
-
-	// ChildStatusPrefix marks the status a child flow is indexed under, so the root flow
-	// indexes hold only root flows
-	ChildStatusPrefix = "child-"
+	ChildFlowPrefix     = "child-flow"
 )
 
 // FlowAppliers contains the event applier functions for flow events
@@ -34,8 +31,11 @@ func NewFlowState() api.FlowState {
 	}
 }
 
-// FlowKey returns the aggregate ID for a flow
+// FlowKey returns the aggregate ID for a flow, typed as a root or child flow
 func FlowKey[T ~string](flowID T) timebox.AggregateID {
+	if strings.ContainsRune(string(flowID), ':') {
+		return timebox.NewAggregateID(ChildFlowPrefix, timebox.ID(flowID))
+	}
 	return timebox.NewAggregateID(FlowPrefix, timebox.ID(flowID))
 }
 
@@ -55,14 +55,14 @@ func FlowIndexer(evs []*timebox.Event) []*timebox.Index {
 			tags[tag] = true
 		}
 		res = append(res, &timebox.Index{
-			Status: new(flowIndexStatus(data.FlowID, FlowStatusActive)),
+			Status: new(FlowStatusActive),
 			Tags:   tags,
 		})
 	}
 
 	handleDeactivated := func(data api.FlowDeactivatedEvent) {
 		res = append(res, &timebox.Index{
-			Status: new(flowIndexStatus(data.FlowID, string(data.Status))),
+			Status: new(string(data.Status)),
 		})
 	}
 
@@ -88,15 +88,6 @@ func FlowIndexer(evs []*timebox.Event) []*timebox.Index {
 	return res
 }
 
-// flowIndexStatus is the status a flow is indexed under. Child flow IDs join their parent's ID,
-// step, and token with ':'
-func flowIndexStatus(fid api.FlowID, status string) string {
-	if strings.ContainsRune(string(fid), ':') {
-		return ChildStatusPrefix + status
-	}
-	return status
-}
-
 // IsFlowEvent returns true if the event belongs to a flow aggregate
 func IsFlowEvent(ev *timebox.Event) bool {
 	return IsFlowEventID(ev.AggregateID)
@@ -104,7 +95,7 @@ func IsFlowEvent(ev *timebox.Event) bool {
 
 // IsFlowEventID returns true if the ID belongs to a flow aggregate
 func IsFlowEventID(id timebox.AggregateID) bool {
-	return id.Type == FlowPrefix && id.Key != ""
+	return (id.Type == FlowPrefix || id.Type == ChildFlowPrefix) && id.Key != ""
 }
 
 func makeFlowAppliers() timebox.Appliers[api.FlowState] {

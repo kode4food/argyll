@@ -8,6 +8,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/kode4food/argyll/mcp/internal/guidance"
 )
 
 // Server exposes the engine API as MCP tools, resources, and prompts
@@ -65,10 +66,14 @@ func (s *Server) Handler() (http.Handler, error) {
 
 // MCPServer builds the configured MCP server for transports and tests
 func (s *Server) MCPServer() (*mcp.Server, error) {
+	inst, err := guidance.Read("engine-semantics.md")
+	if err != nil {
+		return nil, err
+	}
 	srv := mcp.NewServer(&mcp.Implementation{
 		Name:    serverName,
 		Version: serverVersion,
-	}, nil)
+	}, &mcp.ServerOptions{Instructions: inst})
 	reg := &toolRegistry{server: srv}
 	s.registerTools(reg)
 	s.registerGuidance(reg)

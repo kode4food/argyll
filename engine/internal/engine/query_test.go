@@ -48,7 +48,6 @@ func TestQueryFlowsRejectsBadStatusEntry(t *testing.T) {
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusActive,
-			prefix: events.FlowPrefix,
 			id:     "",
 			at:     scheduler.Now(),
 		})
@@ -132,14 +131,12 @@ func TestQueryFlowsNewestFirst(t *testing.T) {
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusCompleted,
-			prefix: "flow",
 			id:     "flow-a",
 			at:     now,
 		})
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusCompleted,
-			prefix: "flow",
 			id:     "flow-b",
 			at:     now.Add(10 * time.Millisecond),
 		})
@@ -161,14 +158,12 @@ func TestQueryFlowsPagination(t *testing.T) {
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusCompleted,
-			prefix: "flow",
 			id:     "page-a",
 			at:     now,
 		})
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusCompleted,
-			prefix: "flow",
 			id:     "page-b",
 			at:     now.Add(10 * time.Millisecond),
 		})
@@ -224,7 +219,6 @@ func TestQueryFlowsIgnoresBadStatusEntry(t *testing.T) {
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusActive,
-			prefix: events.FlowPrefix,
 			id:     "",
 			at:     scheduler.Now(),
 		})
@@ -243,7 +237,6 @@ func TestQueryFlowsStaleLabels(t *testing.T) {
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusCompleted,
-			prefix: "flow",
 			id:     "missing-labels",
 			at:     scheduler.Now(),
 		})
@@ -380,14 +373,12 @@ func TestSortTieBreak(t *testing.T) {
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusCompleted,
-			prefix: "flow",
 			id:     "flow-b",
 			at:     at,
 		})
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusCompleted,
-			prefix: "flow",
 			id:     "flow-a",
 			at:     at,
 		})
@@ -411,14 +402,12 @@ func TestPageTieBreak(t *testing.T) {
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusCompleted,
-			prefix: "flow",
 			id:     "page-tie-b",
 			at:     at,
 		})
 		addStatusEntry(t, addStatusEntryArgs{
 			env:    env,
 			status: events.FlowStatusCompleted,
-			prefix: "flow",
 			id:     "page-tie-a",
 			at:     at,
 		})
@@ -462,7 +451,6 @@ func TestQueryFlowsPagesAcrossStatuses(t *testing.T) {
 			addStatusEntry(t, addStatusEntryArgs{
 				env:    env,
 				status: e.status,
-				prefix: events.FlowPrefix,
 				id:     e.id,
 				at:     base.Add(time.Duration(e.sec) * time.Second),
 			})
@@ -492,7 +480,6 @@ func TestQueryFlowsBoundedScan(t *testing.T) {
 			addStatusEntry(t, addStatusEntryArgs{
 				env:    env,
 				status: events.FlowStatusCompleted,
-				prefix: events.FlowPrefix,
 				id:     id,
 				at:     base.Add(time.Duration(i) * time.Second),
 			})
@@ -519,7 +506,6 @@ func TestQueryFlowsBoundedScan(t *testing.T) {
 type addStatusEntryArgs struct {
 	env    *helpers.TestEngineEnv
 	status string
-	prefix string
 	id     string
 	at     time.Time
 }
@@ -527,7 +513,7 @@ type addStatusEntryArgs struct {
 func addStatusEntry(t *testing.T, args addStatusEntryArgs) {
 	t.Helper()
 
-	aggID := timebox.NewAggregateID(timebox.ID(args.prefix), timebox.ID(args.id))
+	aggID := events.FlowKey(args.id)
 	raw, err := marshalIndexedFlowEvent(args.status, args.id)
 	assert.NoError(t, err)
 	err = args.env.AppendEvents(aggID, 0, &timebox.Event{

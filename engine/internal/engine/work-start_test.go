@@ -255,8 +255,7 @@ func TestDispatchOnHealthyPeer(t *testing.T) {
 		env.MockClient.SetResponse(st.ID, api.Args{})
 
 		assert.NoError(t,
-			env.Engine.UpdateStepHealth(st.ID, api.HealthUnhealthy, "connection refused"),
-		)
+			env.Engine.UpdateStepHealth(st.ID, api.HealthUnhealthy, "connection refused"))
 		assert.NoError(t, peer.UpdateStepHealth(st.ID, api.HealthHealthy, ""))
 
 		pl := &api.ExecutionPlan{

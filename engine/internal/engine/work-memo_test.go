@@ -131,8 +131,7 @@ func TestMemoizedConcurrentResults(t *testing.T) {
 		assert.NoError(t, <-done)
 		assert.NoError(t, <-done)
 		assert.NoError(t,
-			env.Engine.CompleteWork(late, "late", api.Args{"raw": 3}, nil),
-		)
+			env.Engine.CompleteWork(late, "late", api.Args{"raw": 3}, nil))
 		assert.NoError(t, env.Engine.StartPlan("reuse-first", pl))
 		assert.NoError(t, other.StartPlan("reuse-second", pl))
 		var reused []any

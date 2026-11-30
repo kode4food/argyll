@@ -104,46 +104,49 @@ func TestMalformedSubscription(t *testing.T) {
 }
 
 func TestClientReceivesEvent(t *testing.T) {
-	getState := func(aggID timebox.AggregateID) (any, int64, error) {
-		return api.FlowState{ID: "wf-123"}, 0, nil
+	for _, id := range []api.FlowID{"wf-123", "wf-123:step-1:token"} {
+		t.Run(string(id), func(t *testing.T) {
+			getState := func(aggID timebox.AggregateID) (any, int64, error) {
+				return api.FlowState{ID: id}, 0, nil
+			}
+
+			env := testWebSocket(t, getState)
+			defer env.Cleanup()
+
+			sub := api.SubscribeRequest{
+				Type: "subscribe",
+				Data: api.ClientSubscription{
+					SubscriptionID: "sub-1",
+					AggregateIDs:   [][]string{{events.FlowPrefix, string(id)}},
+					IncludeState:   true,
+				},
+			}
+			err := env.Conn.WriteJSON(sub)
+			assert.NoError(t, err)
+
+			_ = env.Conn.SetReadDeadline(scheduler.Now().Add(500 * time.Millisecond))
+			var stateMsg api.SubscribedResult
+			err = env.Conn.ReadJSON(&stateMsg)
+			assert.NoError(t, err)
+
+			err = env.Env.RaiseFlowEvents(id, helpers.FlowEvent{
+				Type: api.EventTypeFlowStarted,
+				Data: wsFlowStarted(id, "step-1"),
+			})
+			assert.NoError(t, err)
+
+			_ = env.Conn.SetReadDeadline(scheduler.Now().Add(500 * time.Millisecond))
+			var wsEvent api.WebSocketEvent
+			err = env.Conn.ReadJSON(&wsEvent)
+			assert.NoError(t, err)
+
+			assert.Equal(t, api.EventTypeFlowStarted, wsEvent.Type)
+			var data api.FlowStartedEvent
+			err = json.Unmarshal(wsEvent.Data, &data)
+			assert.NoError(t, err)
+			assert.Equal(t, id, data.FlowID)
+		})
 	}
-
-	env := testWebSocket(t, getState)
-	defer env.Cleanup()
-	id := api.FlowID("wf-123")
-
-	sub := api.SubscribeRequest{
-		Type: "subscribe",
-		Data: api.ClientSubscription{
-			SubscriptionID: "sub-1",
-			AggregateIDs:   [][]string{{events.FlowPrefix, "wf-123"}},
-			IncludeState:   true,
-		},
-	}
-	err := env.Conn.WriteJSON(sub)
-	assert.NoError(t, err)
-
-	_ = env.Conn.SetReadDeadline(scheduler.Now().Add(500 * time.Millisecond))
-	var stateMsg api.SubscribedResult
-	err = env.Conn.ReadJSON(&stateMsg)
-	assert.NoError(t, err)
-
-	err = env.Env.RaiseFlowEvents(id, helpers.FlowEvent{
-		Type: api.EventTypeFlowStarted,
-		Data: wsFlowStarted(id, "step-1"),
-	})
-	assert.NoError(t, err)
-
-	_ = env.Conn.SetReadDeadline(scheduler.Now().Add(500 * time.Millisecond))
-	var wsEvent api.WebSocketEvent
-	err = env.Conn.ReadJSON(&wsEvent)
-	assert.NoError(t, err)
-
-	assert.Equal(t, api.EventTypeFlowStarted, wsEvent.Type)
-	var data api.FlowStartedEvent
-	err = json.Unmarshal(wsEvent.Data, &data)
-	assert.NoError(t, err)
-	assert.Equal(t, id, data.FlowID)
 }
 
 func TestClientFiltersEventsByType(t *testing.T) {
@@ -725,8 +728,7 @@ func TestSocketCallbackEngine(t *testing.T) {
 		item := subscribedItem(t, stateMsg)
 		assert.Equal(t,
 			[]string{events.CatalogPrefix, string(timebox.SingletonKey)},
-			item.AggregateID,
-		)
+			item.AggregateID)
 
 		var cat api.CatalogState
 		err = json.Unmarshal(item.Data, &cat)
@@ -757,8 +759,7 @@ func TestSocketCallbackCluster(t *testing.T) {
 		item := subscribedItem(t, stateMsg)
 		assert.Equal(t,
 			[]string{events.ClusterPrefix, string(timebox.SingletonKey)},
-			item.AggregateID,
-		)
+			item.AggregateID)
 
 		var cluster api.ClusterState
 		err = json.Unmarshal(item.Data, &cluster)

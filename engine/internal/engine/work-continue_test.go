@@ -176,8 +176,7 @@ func TestRetryOnHealthyPeer(t *testing.T) {
 		env.MockClient.SetResponse(st.ID, api.Args{"output": "ok"})
 
 		assert.NoError(t,
-			env.Engine.UpdateStepHealth(st.ID, api.HealthUnhealthy, "connection refused"),
-		)
+			env.Engine.UpdateStepHealth(st.ID, api.HealthUnhealthy, "connection refused"))
 		assert.NoError(t, peer.UpdateStepHealth(st.ID, api.HealthHealthy, ""))
 
 		id := api.FlowID("wf-retry-shared")

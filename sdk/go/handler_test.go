@@ -325,8 +325,7 @@ func TestCompensateErrors(t *testing.T) {
 					stepID:     api.StepID(id),
 					invoke:     invoke,
 					compensate: compensate,
-				},
-			)
+				})
 
 			body, err := json.Marshal(api.Args{})
 			assert.NoError(t, err)

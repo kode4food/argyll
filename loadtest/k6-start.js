@@ -23,8 +23,8 @@ export function setup() {
       result: { role: 'output', type: 'string' },
     },
     script: {
-      language: 'lua',
-      script: 'return {result = "hello"}',
+      language: 'argyll',
+      source: '{result: "hello"}',
     },
   };
 

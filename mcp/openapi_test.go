@@ -194,8 +194,7 @@ paths:
 	op := ops[0].(map[string]any)
 	assert.Equal(t,
 		"http://example.com/customers/{customerId}/messages?messageType={messageType}",
-		op["endpoint"],
-	)
+		op["endpoint"])
 	inputs := op["inputs"].([]any)
 	assert.Contains(t, argNames(inputs), "customer_id")
 	assert.Contains(t, argNames(inputs), "message_type")
