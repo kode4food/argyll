@@ -775,6 +775,156 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /engine/schemas:
+    get:
+      summary: List Schemas
+      description: Retrieve every registered Schema, ordered by Attribute name
+      operationId: listSchemas
+      tags:
+        - Schemas
+      responses:
+        "200":
+          description: List of Schemas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemasListResponse"
+        "500":
+          description: Failed to list Schemas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      summary: Register Schema
+      description: |
+        Register a Schema for an untyped Attribute name. Registering an equal
+        Schema again succeeds unchanged. Registered Steps that declare the name must
+        have const values and optional defaults that conform to it, with a
+        `collect: all` or `collect: some` default as an array of conforming
+        values.
+      operationId: registerSchema
+      tags:
+        - Schemas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Schema"
+      responses:
+        "201":
+          description: Schema registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemaResponse"
+        "400":
+          description: Invalid schema or an external reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: |
+            The name already has a different schema, or a registered Step has a
+            value the schema rejects
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /engine/schemas/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        description: Percent-encoded Attribute name
+        schema:
+          type: string
+        example: "urn:acme:billing%2Fcount"
+    get:
+      summary: Get Schema
+      operationId: getSchema
+      tags:
+        - Schemas
+      responses:
+        "200":
+          description: Schema
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Schema"
+        "404":
+          description: The Attribute name is untyped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      summary: Update Schema
+      description: |
+        Replace the Schema of a typed Attribute name. Registered Steps that
+        declare the name must have const values and optional defaults that
+        conform to the new schema. A default for a `collect: all` or
+        `collect: some` input is an array of conforming values. Flows that
+        already started keep the schemas their plans recorded.
+      operationId: updateSchema
+      tags:
+        - Schemas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Schema"
+      responses:
+        "200":
+          description: Schema updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemaResponse"
+        "400":
+          description: |
+            Invalid schema, an external reference, or a name that differs from
+            the path
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: The Attribute name is untyped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: A registered Step has a value the schema rejects
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      summary: Unregister Schema
+      description: Return the Attribute name to accepting any JSON value
+      operationId: unregisterSchema
+      tags:
+        - Schemas
+      responses:
+        "200":
+          description: Schema unregistered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "404":
+          description: The Attribute name is untyped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /engine/spaces/preview:
     post:
       summary: Preview a Space selector
@@ -1691,6 +1841,11 @@ components:
           description: Engine-level attribute dependency graph
           additionalProperties:
             $ref: "#/components/schemas/Dependencies"
+        schemas:
+          type: object
+          description: Map of typed Attribute name to its schema
+          additionalProperties:
+            $ref: "#/components/schemas/Schema"
 
     ClusterState:
       type: object
@@ -2730,6 +2885,54 @@ components:
         feed:
           $ref: "#/components/schemas/Feed"
 
+    Schema:
+      type: object
+      required:
+        - name
+        - schema
+      properties:
+        name:
+          type: string
+          description: |
+            Attribute name, spelled exactly as Steps declare it. In a request
+            path, the name is percent-encoded.
+          example: "urn:acme:billing/count"
+        description:
+          type: string
+        schema:
+          type: object
+          description: |
+            JSON Schema 2020-12 document for the Attribute's value. References
+            resolve within the document through `$defs`.
+          example:
+            type: integer
+            minimum: 0
+
+    SchemaResponse:
+      type: object
+      required:
+        - message
+        - schema
+      properties:
+        message:
+          type: string
+          example: "Schema registered"
+        schema:
+          $ref: "#/components/schemas/Schema"
+
+    SchemasListResponse:
+      type: object
+      required:
+        - schemas
+        - count
+      properties:
+        schemas:
+          type: array
+          items:
+            $ref: "#/components/schemas/Schema"
+        count:
+          type: integer
+
     ExecutionPlanRequest:
       type: object
       required:
@@ -2795,6 +2998,14 @@ components:
           description: Feeds the plan reads or folds into, by Feed ID
           additionalProperties:
             $ref: "#/components/schemas/PlanFeed"
+        schemas:
+          type: object
+          description: |
+            Schemas of the typed Attribute names the planned Steps declare, as
+            registered when the plan was created. The Flow keeps these schemas
+            for its whole life.
+          additionalProperties:
+            $ref: "#/components/schemas/Schema"
         excluded:
           allOf:
             - $ref: "#/components/schemas/ExcludedSteps"
@@ -3327,6 +3538,8 @@ tags:
     description: Dynamic planning scopes over registered Steps
   - name: Feeds
     description: Catalog-wide values folded from settled Step outputs
+  - name: Schemas
+    description: JSON Schemas that give Attribute names a type
   - name: Agents
     description: What the agent workers offer
   - name: Health

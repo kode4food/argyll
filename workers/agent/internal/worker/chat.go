@@ -120,7 +120,7 @@ func (w *Worker) converseChat(
 	if err != nil {
 		return contract.AgentChatReply{}, err
 	}
-	conv, err := w.provider.Open(&Chat{
+	conv, err := w.open(&Chat{
 		Config: cfg,
 		System: strings.TrimSpace(chatPrompt) + " " + strings.TrimSpace(chatStyle),
 		User:   string(user),

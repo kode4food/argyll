@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { Feed, Step } from "@/app/api";
+import { Schema, Feed, Step } from "@/app/api";
 import { CatalogSpaces, useFlowStore } from "@/app/store/flowStore";
 import { WebSocketEvent, WebSocketSubscribed } from "@/app/types/websocket";
 import type { useWebSocketClient } from "@/app/hooks/useWebSocketClient";
@@ -8,6 +8,7 @@ type CatalogPayload = {
   steps?: Record<string, Step>;
   spaces?: CatalogSpaces;
   feeds?: Record<string, Feed>;
+  schemas?: Record<string, Schema>;
 };
 
 type SocketClient = ReturnType<typeof useWebSocketClient>;
@@ -22,6 +23,9 @@ const CATALOG_EVENT_TYPES = [
   "feed_registered",
   "feed_unregistered",
   "feed_updated",
+  "schema_registered",
+  "schema_unregistered",
+  "schema_updated",
 ];
 
 export function useCatalogSubscription(socketClient: SocketClient) {
@@ -33,6 +37,8 @@ export function useCatalogSubscription(socketClient: SocketClient) {
   const removeSpace = useFlowStore((state) => state.removeSpace);
   const setFeed = useFlowStore((state) => state.setFeed);
   const removeFeed = useFlowStore((state) => state.removeFeed);
+  const setSchema = useFlowStore((state) => state.setSchema);
+  const removeSchema = useFlowStore((state) => state.removeSchema);
 
   const handleCatalogEvent = useCallback(
     (event: WebSocketEvent | WebSocketSubscribed) => {
@@ -43,7 +49,8 @@ export function useCatalogSubscription(socketClient: SocketClient) {
         setCatalogState(
           payload?.steps ?? {},
           payload?.spaces ?? {},
-          payload?.feeds ?? {}
+          payload?.feeds ?? {},
+          payload?.schemas ?? {}
         );
         return;
       }
@@ -98,11 +105,31 @@ export function useCatalogSubscription(socketClient: SocketClient) {
           if (feedId) removeFeed(feedId);
           break;
         }
+        case "schema_registered":
+        case "schema_updated": {
+          const schema = wsEvent.data?.schema;
+          if (schema) setSchema(schema);
+          break;
+        }
+        case "schema_unregistered": {
+          const name = wsEvent.data?.name;
+          if (name) removeSchema(name);
+          break;
+        }
         default:
           break;
       }
     },
-    [addStep, removeStep, updateStep, setStepSpaces, setFeed, removeFeed]
+    [
+      addStep,
+      removeStep,
+      updateStep,
+      setStepSpaces,
+      setFeed,
+      removeFeed,
+      setSchema,
+      removeSchema,
+    ]
   );
 
   useEffect(() => {

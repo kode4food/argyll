@@ -1,6 +1,7 @@
 import React from "react";
 import DropdownOption from "@/app/components/atoms/DropdownOption";
 import FeedManager from "@/app/components/organisms/FeedManager";
+import SchemaManager from "@/app/components/organisms/SchemaManager";
 import SpaceManager from "@/app/components/organisms/SpaceManager";
 import { useT } from "@/app/i18n";
 import dropdownStyles from "@/app/styles/components/dropdown.module.css";
@@ -81,6 +82,9 @@ const CatalogMenu: React.FC = () => {
           onClose={closeManager}
           feedId={target.id}
         />
+      )}
+      {target?.manager === "schemas" && (
+        <SchemaManager key={serial} isOpen onClose={closeManager} />
       )}
     </>
   );

@@ -35,6 +35,7 @@ type (
 		Location   string
 		Path       string
 		Schema     *SchemaFacts
+		Source     *openapi.SchemaRef
 		Confidence string
 		Required   bool
 	}
@@ -241,6 +242,7 @@ func collectParameters(params openapi.Parameters, path string) []argSpec {
 			Service:    p.Name,
 			Type:       schemaRefType(p.Schema),
 			Schema:     schemaFacts(p.Schema),
+			Source:     p.Schema,
 			Required:   p.Required,
 			Location:   p.In,
 			Confidence: confidence(p.Name, entity),
@@ -273,6 +275,7 @@ func collectRequestBodyInputs(op *openapi.Operation, entity string) []argSpec {
 			Service:    name,
 			Type:       schemaRefType(ref),
 			Schema:     schemaFacts(ref),
+			Source:     ref,
 			Required:   required.Contains(name),
 			Location:   "body",
 			Confidence: confidence(name, entity),

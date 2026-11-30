@@ -88,6 +88,7 @@ func (s *Server) registerTools(reg *toolRegistry) {
 	s.registerHealthTools(reg)
 	s.registerSpaceTools(reg)
 	s.registerFeedTools(reg)
+	s.registerSchemaTools(reg)
 }
 
 func (s *Server) registerEngineTools(reg *toolRegistry) {

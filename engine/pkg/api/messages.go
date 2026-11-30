@@ -127,6 +127,18 @@ type (
 		State FeedState `json:"state"`
 	}
 
+	// SchemaResponse is returned when a Schema write succeeds
+	SchemaResponse struct {
+		Schema  *Schema `json:"schema"`
+		Message string  `json:"message"`
+	}
+
+	// SchemasListResponse contains a list of Schemas
+	SchemasListResponse struct {
+		Schemas []*Schema `json:"schemas"`
+		Count   int       `json:"count"`
+	}
+
 	// HealthResponse provides service health information
 	HealthResponse struct {
 		Service string         `json:"service"`

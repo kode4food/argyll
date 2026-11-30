@@ -36,6 +36,7 @@ var (
 	_ Sanitizer[*Step]                 = (*Step)(nil)
 	_ Sanitizer[*Space]                = (*Space)(nil)
 	_ Sanitizer[*Feed]                 = (*Feed)(nil)
+	_ Sanitizer[*Schema]               = (*Schema)(nil)
 	_ Sanitizer[*CreateFlowRequest]    = (*CreateFlowRequest)(nil)
 	_ Sanitizer[*ExecutionPlanRequest] = (*ExecutionPlanRequest)(nil)
 )

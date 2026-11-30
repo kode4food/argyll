@@ -2,6 +2,7 @@ package engine_test
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"strings"
 	"sync/atomic"
@@ -402,6 +403,53 @@ func TestMemoizedWorkHistory(t *testing.T) {
 			})
 		})
 	}
+}
+
+func TestMemoizedAgentSchemas(t *testing.T) {
+	helpers.WithTestEnv(t, func(env *helpers.TestEngineEnv) {
+		st := &api.Step{
+			ID:       "scorer",
+			Name:     "Scorer",
+			Type:     api.StepTypeAgent,
+			Handling: api.HandlingMemoized,
+			Agent: &api.AgentConfig{
+				Provider: "test",
+				Model:    "test-model",
+				Prologue: "# Score",
+				MaxTurns: 1,
+			},
+			Attributes: api.AttributeSpecs{
+				"score": {Role: api.RoleOutput},
+			},
+		}
+		planWith := func(schema string) *api.ExecutionPlan {
+			return &api.ExecutionPlan{
+				Goals: api.Goals{Steps: []api.StepID{st.ID}},
+				Steps: api.Steps{st.ID: st},
+				Schemas: api.Schemas{
+					"score": {Name: "score", Schema: json.RawMessage(schema)},
+				},
+			}
+		}
+		integer := planWith(`{"type":"integer"}`)
+		fs := api.FlowStep{
+			FlowID: "first",
+			StepID: st.ID,
+		}
+		assert.NoError(t, env.SeedStartedWork(fs, integer, "work"))
+		assert.NoError(t, env.Engine.CompleteWork(fs, "work", api.Args{"score": 7}, nil))
+
+		// The same schemas reuse the result, and changed schemas send the work to the agent again
+		assert.NoError(t, env.Engine.StartPlan("same", integer))
+		fl, err := env.Engine.GetFlowState("same")
+		assert.NoError(t, err)
+		assert.Equal(t, api.FlowCompleted, fl.Status)
+
+		assert.NoError(t, env.Engine.StartPlan("changed", planWith(`{"type":"number"}`)))
+		fl, err = env.Engine.GetFlowState("changed")
+		assert.NoError(t, err)
+		assert.Equal(t, api.FlowActive, fl.Status)
+	})
 }
 
 // Append rejects one successful work append when armed

@@ -1,6 +1,8 @@
 package openapi
 
 import (
+	openapi "github.com/getkin/kin-openapi/openapi3"
+
 	"github.com/kode4food/argyll/engine/pkg/api"
 	"github.com/kode4food/argyll/mcp/openapi/argyll"
 )
@@ -31,14 +33,15 @@ type (
 	}
 
 	Arg struct {
-		Schema     *SchemaFacts `json:"schema,omitempty"`
-		Name       api.Name     `json:"name"`
-		Type       string       `json:"type,omitempty"`
-		Location   string       `json:"location,omitempty"`
-		Confidence string       `json:"confidence,omitempty"`
-		Service    string       `json:"service_name,omitempty"`
-		Path       string       `json:"path,omitempty"`
-		Required   bool         `json:"required,omitempty"`
+		Schema     *SchemaFacts   `json:"schema,omitempty"`
+		JSONSchema map[string]any `json:"json_schema,omitempty"`
+		Name       api.Name       `json:"name"`
+		Type       string         `json:"type,omitempty"`
+		Location   string         `json:"location,omitempty"`
+		Confidence string         `json:"confidence,omitempty"`
+		Service    string         `json:"service_name,omitempty"`
+		Path       string         `json:"path,omitempty"`
+		Required   bool           `json:"required,omitempty"`
 	}
 
 	SchemaFacts struct {
@@ -103,7 +106,11 @@ func AnalyzeContract(args Args, existing []Step, warnings []string) (Result, err
 	}
 	info := infoPayload(doc)
 	existingPayload := existingStepsPayload(existing)
-	operations := operationsPayload(ops)
+	var components openapi.Schemas
+	if doc.Components != nil {
+		components = doc.Components.Schemas
+	}
+	operations := operationsPayload(ops, components)
 	capabilities := argyll.Defaults()
 
 	return Result{

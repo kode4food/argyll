@@ -245,6 +245,16 @@ components:
           type: object
           description: Input arguments keyed by their mapped names
           additionalProperties: true
+        schemas:
+          type: object
+          description: |
+            Schemas of the Step's typed Attribute names, keyed by Attribute
+            name, as the Flow's plan recorded them. The worker describes typed
+            inputs and outputs to the model with them and sends a mismatched
+            `finish` output back to the model to correct. Untyped names accept
+            any JSON value.
+          additionalProperties:
+            $ref: "./engine-api.yaml#/components/schemas/Schema"
         timeout:
           type: integer
           format: int64

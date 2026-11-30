@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { devtools, persist, createJSONStorage } from "zustand/middleware";
 import {
+  Schema,
   ExecutionPlan,
   ExecutionResult,
   Feed,
@@ -63,6 +64,7 @@ interface FlowState {
   feeds: Feed[];
   // Feeds whose folded values are streamed while they are being viewed, by ID
   watchedFeeds: Record<string, FeedState>;
+  schemas: Schema[];
   healthByNode: Record<string, Record<string, StepHealthInfo>>;
   stepHealth: Record<string, StepHealthInfo>;
   healthNodeIds: string[];
@@ -115,10 +117,13 @@ interface FlowState {
   removeFeed: (feedId: string) => void;
   setWatchedFeeds: (states: Record<string, FeedState>) => void;
   setWatchedFeed: (state: FeedState) => void;
+  setSchema: (schema: Schema) => void;
+  removeSchema: (name: string) => void;
   setCatalogState: (
     steps: Record<string, Step>,
     spaces?: CatalogSpaces,
-    feeds?: Record<string, Feed>
+    feeds?: Record<string, Feed>,
+    schemas?: Record<string, Schema>
   ) => void;
   setHealthState: (
     healthByNode: Record<string, Record<string, StepHealthInfo>>
@@ -135,6 +140,7 @@ export const useFlowStore = create<FlowState>()(
         spaceSelection: {},
         feeds: [],
         watchedFeeds: {},
+        schemas: [],
         healthByNode: {},
         stepHealth: {},
         healthNodeIds: [],
@@ -408,6 +414,21 @@ export const useFlowStore = create<FlowState>()(
           }));
         },
 
+        setSchema: (schema: Schema) => {
+          set((state) => ({
+            schemas: [
+              ...state.schemas.filter((s) => s.name !== schema.name),
+              schema,
+            ].sort(compareByName),
+          }));
+        },
+
+        removeSchema: (name: string) => {
+          set((state) => ({
+            schemas: state.schemas.filter((s) => s.name !== name),
+          }));
+        },
+
         setStepSpaces: (stepId: string, spaces: string[]) => {
           set((state) => ({
             spaceSelection: assignStepSpaces(
@@ -429,7 +450,7 @@ export const useFlowStore = create<FlowState>()(
           set({ visibleFlowIDs: flowIDs });
         },
 
-        setCatalogState: (steps, spaces, feeds) => {
+        setCatalogState: (steps, spaces, feeds, schemas) => {
           const nextSteps = Object.values(steps).sort(compareByName);
           const selected = get().selectedSpaceId;
           // A remembered Space may have been deleted since it was chosen
@@ -437,6 +458,9 @@ export const useFlowStore = create<FlowState>()(
           set({
             steps: nextSteps,
             ...(feeds && { feeds: Object.values(feeds).sort(compareByName) }),
+            ...(schemas && {
+              schemas: Object.values(schemas).sort(compareByName),
+            }),
             ...(spaces && toCatalogSpaceState(spaces)),
             ...(stale && { selectedSpaceId: null }),
             stepHealth: toStepHealthMap(
@@ -500,6 +524,7 @@ export const useSpaces = () => useFlowStore((state) => state.spaces);
 export const useFeeds = () => useFlowStore((state) => state.feeds);
 export const useWatchedFeeds = () =>
   useFlowStore((state) => state.watchedFeeds);
+export const useSchemas = () => useFlowStore((state) => state.schemas);
 export const useSpaceSelection = () =>
   useFlowStore((state) => state.spaceSelection);
 export const useFlows = () => useFlowStore((state) => state.flows);

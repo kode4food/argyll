@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/kode4food/argex"
+	"github.com/santhosh-tekuri/jsonschema/v6"
 
 	"github.com/kode4food/argyll/engine/pkg/api"
 )
@@ -19,6 +20,7 @@ type stepSchemas struct {
 	input   string
 	outputs []api.Name
 	finish  ToolSpec
+	checks  map[api.Name]*jsonschema.Schema
 }
 
 const (
@@ -76,7 +78,7 @@ func (w *Worker) converse(
 	if err != nil {
 		return nil, err
 	}
-	schemas, err := w.stepSchemas(req.Step)
+	schemas, err := w.stepSchemas(req.Step, req.Schemas)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +90,7 @@ func (w *Worker) converse(
 		stepContext += "\n\nStep description: " + req.Step.Description
 	}
 	stepContext += "\n\nPossible input fields (JSON Schema):\n" + schemas.input
-	conv, err := w.provider.Open(&Chat{
+	conv, err := w.open(&Chat{
 		Config:        cfg,
 		System:        cfg.Prologue + "\n\n" + strings.TrimSpace(finishPrompt) + stepContext,
 		CompactSystem: cfg.Prologue + "\n\n" + strings.TrimSpace(compactFinishPrompt) + stepContext,
@@ -104,7 +106,7 @@ func (w *Worker) converse(
 		nudge: strings.TrimSpace(finishNudge),
 		handle: func(call ToolCall) (string, api.Args, bool, error) {
 			slog.Info("Agent tool call", stepAttrs(req), slog.String("tool", call.Name))
-			result, reply, err := handle(ctx, box, call, schemas.outputs)
+			result, reply, err := handle(ctx, box, call, &schemas)
 			return reply, result, result != nil, err
 		},
 	})
@@ -150,21 +152,30 @@ func runTurns[T any](
 	return zero, ErrTurnLimit
 }
 
-func (w *Worker) stepSchemas(st *api.Step) (stepSchemas, error) {
-	key, err := st.HashKey()
+func (w *Worker) stepSchemas(st *api.Step, schemas api.Schemas) (stepSchemas, error) {
+	stepKey, err := st.HashKey()
+	if err != nil {
+		return stepSchemas{}, err
+	}
+	key, err := schemasKey(stepKey, schemas)
 	if err != nil {
 		return stepSchemas{}, err
 	}
 	return w.schemas.Get(key, func() (stepSchemas, error) {
-		input, err := inputSchema(st)
+		input, err := inputSchema(st, schemas)
 		if err != nil {
 			return stepSchemas{}, err
 		}
 		outputs := outputNames(st)
+		finish, checks, err := finishSpec(st, schemas)
+		if err != nil {
+			return stepSchemas{}, err
+		}
 		return stepSchemas{
 			input:   string(input),
 			outputs: outputs,
-			finish:  finishSpec(outputs),
+			finish:  finish,
+			checks:  checks,
 		}, nil
 	})
 }
@@ -216,7 +227,7 @@ func (w *Worker) recordCost(usage api.Usage, t *Turn, cfg *api.AgentConfig) {
 	}
 }
 
-func inputSchema(st *api.Step) ([]byte, error) {
+func inputSchema(st *api.Step, schemas api.Schemas) ([]byte, error) {
 	properties := map[api.Name]any{}
 	var required []api.Name
 	for name, attr := range st.Attributes {
@@ -227,7 +238,11 @@ func inputSchema(st *api.Step) ([]byte, error) {
 			continue
 		}
 		mapped, _ := st.MappedName(name)
-		properties[mapped] = map[string]any{}
+		value, err := inputValueSchema(st, name, schemas)
+		if err != nil {
+			return nil, err
+		}
+		properties[mapped] = value
 		if attr.IsRequired() || attr.IsConst() || attr.IsFeed() {
 			required = append(required, mapped)
 		}
@@ -253,16 +268,20 @@ func outputNames(st *api.Step) []api.Name {
 // handle answers one tool call. A finish call naming exactly the outputs ends the attempt, and any
 // other mistake is a reply the model can correct
 func handle(
-	ctx context.Context, box *toolbox, call ToolCall, outputs []api.Name,
+	ctx context.Context, box *toolbox, call ToolCall, schemas *stepSchemas,
 ) (api.Args, string, error) {
 	var args api.Args
 	if err := json.Unmarshal(call.Args, &args); err != nil || args == nil {
 		return nil, "Error: arguments must be a JSON object", nil
 	}
+	outputs := schemas.outputs
 	switch {
 	case call.Name == finishTool && !sameNames(args, outputs):
 		return nil, "Error: finish takes exactly " + joinNames(outputs), nil
 	case call.Name == finishTool:
+		if reply := checkOutputs(call.Args, outputs, schemas.checks); reply != "" {
+			return nil, reply, nil
+		}
 		return args, "", nil
 	case !box.has(call.Name):
 		return nil, "Error: unknown tool " + call.Name, nil
@@ -271,13 +290,33 @@ func handle(
 	return nil, reply, err
 }
 
-func finishSpec(outputs []api.Name) ToolSpec {
-	props := make(map[string]any, len(outputs))
-	required := make([]any, 0, len(outputs))
-	for _, n := range outputs {
-		props[string(n)] = map[string]any{}
-		required = append(required, string(n))
+// finishSpec describes each output by its schema, and compiles the schemas of typed outputs so the
+// finish arguments can be checked before the attempt ends
+func finishSpec(
+	st *api.Step, schemas api.Schemas,
+) (ToolSpec, map[api.Name]*jsonschema.Schema, error) {
+	props := map[string]any{}
+	required := []any{}
+	checks := map[api.Name]*jsonschema.Schema{}
+	for _, name := range st.GetOutputArgs() {
+		mapped, _ := st.MappedName(name)
+		value, err := outputValueSchema(st, name, schemas)
+		if err != nil {
+			return ToolSpec{}, nil, err
+		}
+		props[string(mapped)] = value
+		required = append(required, string(mapped))
+		s, ok := schemas[name]
+		if !ok || hasSelector(st.Attributes[name]) {
+			continue
+		}
+		if checks[mapped], err = compileValueSchema(s); err != nil {
+			return ToolSpec{}, nil, err
+		}
 	}
+	slices.SortFunc(required, func(a, b any) int {
+		return strings.Compare(a.(string), b.(string))
+	})
 	return ToolSpec{
 		Name:        finishTool,
 		Description: "Report the outputs and end the task",
@@ -287,7 +326,7 @@ func finishSpec(outputs []api.Name) ToolSpec {
 			"required":             required,
 			"additionalProperties": false,
 		},
-	}
+	}, checks, nil
 }
 
 // problemOf decides how the engine treats a failed attempt. A provider's own status stands, the
@@ -299,7 +338,8 @@ func problemOf(err error) *api.ProblemDetails {
 	case errors.Is(err, context.DeadlineExceeded):
 		status = http.StatusGatewayTimeout
 	case errors.Is(err, ErrTurnLimit), errors.Is(err, ErrModelStopped),
-		errors.Is(err, ErrUnknownServer), errors.Is(err, ErrDuplicateTool):
+		errors.Is(err, ErrUnknownServer), errors.Is(err, ErrDuplicateTool),
+		errors.Is(err, ErrSchemaTooLarge):
 		status = http.StatusUnprocessableEntity
 	case errors.Is(err, ErrMissingAPIKey):
 		status = http.StatusUnauthorized

@@ -48,10 +48,13 @@ func TestWorker(t *testing.T) {
 			assert.NoError(t, err)
 			return p
 		},
-		Credentials: credentials,
-		ReportsCost: true,
-		CacheWrites: true,
-		Reply:       reply,
+		Credentials:   credentials,
+		ReportsCost:   true,
+		CacheWrites:   true,
+		Reply:         reply,
+		Empty:         empty,
+		EmptyErr:      openai.ErrNoChoices,
+		RejectsEffort: true,
 		System: func(body map[string]any) any {
 			messages, _ := body["messages"].([]any)
 			return messages[0]
@@ -124,6 +127,21 @@ func reply(r workertest.Reply) string {
 			},
 		},
 		"usage": usage,
+	})
+	return string(b)
+}
+
+func empty(u workertest.Usage) string {
+	usage := map[string]any{
+		"prompt_tokens":     u.Input,
+		"completion_tokens": u.Output,
+	}
+	if u.Cost != nil {
+		usage["cost"] = *u.Cost
+	}
+	b, _ := json.Marshal(map[string]any{
+		"choices": []any{},
+		"usage":   usage,
 	})
 	return string(b)
 }

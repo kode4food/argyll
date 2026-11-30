@@ -103,6 +103,7 @@ func TestAnalyzeContractNamesAndSchemas(t *testing.T) {
 	assert.Equal(t, []openapi.Arg{{
 		Name:       "category",
 		Type:       "object",
+		JSONSchema: map[string]any{"type": "object"},
 		Location:   "response",
 		Confidence: "medium",
 		Path:       "$",

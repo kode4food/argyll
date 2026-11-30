@@ -23,9 +23,10 @@ type (
 
 	// AgentRequest is the envelope the engine sends a worker to run one attempt of agent work
 	AgentRequest struct {
-		Step    *Step `json:"step"`
-		Inputs  Args  `json:"inputs"`
-		Timeout int64 `json:"timeout"`
+		Step    *Step   `json:"step"`
+		Inputs  Args    `json:"inputs"`
+		Schemas Schemas `json:"schemas,omitempty"`
+		Timeout int64   `json:"timeout"`
 	}
 
 	// AgentOutcome is the callback envelope for one Agent attempt

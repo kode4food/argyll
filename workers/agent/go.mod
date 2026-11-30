@@ -14,6 +14,7 @@ require (
 	github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/openai/openai-go/v3 v3.106.0
+	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/oauth2 v0.38.0
 	google.golang.org/genai v1.79.1

@@ -26,18 +26,21 @@ type (
 	// Harness adapts one provider implementation to the shared worker suite. The suite serves
 	// Reply bodies from a fake model reached through the Provider's base URL
 	Harness struct {
-		Provider    api.ProviderID
-		New         func(*worker.Config) worker.Provider
-		Credentials func(t *testing.T, set bool)
-		MissingKey  string
-		ReportsCost bool
-		CacheWrites bool
-		Reply       func(Reply) string
-		System      func(body map[string]any) any
-		Tools       func(body map[string]any) any
-		ModelList   string
-		Models      []api.AgentModel
-		Failures    map[string]string
+		Provider      api.ProviderID
+		New           func(*worker.Config) worker.Provider
+		Credentials   func(t *testing.T, set bool)
+		MissingKey    string
+		ReportsCost   bool
+		CacheWrites   bool
+		RejectsEffort bool
+		Reply         func(Reply) string
+		Empty         func(Usage) string
+		EmptyErr      error
+		System        func(body map[string]any) any
+		Tools         func(body map[string]any) any
+		ModelList     string
+		Models        []api.AgentModel
+		Failures      map[string]string
 	}
 
 	// Reply is a scripted model response, answering with text when it has no tool calls
@@ -111,6 +114,7 @@ func Run(t *testing.T, h *Harness) {
 		run  func(*testing.T)
 	}{
 		{name: "invoke", run: s.testInvoke},
+		{name: "schemas", run: s.testSchemas},
 		{name: "cost", run: s.testCost},
 		{name: "failures", run: s.testInvokeFailures},
 		{name: "terminal model responses", run: s.testTerminalResponses},
@@ -120,6 +124,10 @@ func Run(t *testing.T, h *Harness) {
 		{name: "callback rejection", run: s.testCallbackRejection},
 		{name: "rejects", run: s.testInvokeRejects},
 		{name: "capabilities", run: s.testAgentCapabilities},
+		{name: "capability override", run: s.testCapabilityOverride},
+		{name: "default provider", run: s.testDefaultProvider},
+		{name: "empty reply", run: s.testEmptyReply},
+		{name: "unsupported effort", run: s.testUnsupportedEffort},
 		{name: "model discovery failure", run: s.testModelDiscoveryFailure},
 		{name: "empty capabilities", run: s.testEmptyCapabilities},
 		{name: "health", run: s.testHealth},

@@ -143,6 +143,43 @@ func TestRoutedTools(t *testing.T) {
 			method: http.MethodDelete,
 			path:   "/engine/feeds/total",
 		},
+		{
+			tool:   "list_schemas",
+			method: http.MethodGet,
+			path:   "/engine/schemas",
+		},
+		{
+			tool:   "get_schema",
+			args:   map[string]any{"name": "urn:acme/order"},
+			method: http.MethodGet,
+			path:   "/engine/schemas/urn:acme/order",
+		},
+		{
+			tool: "register_schema",
+			args: map[string]any{
+				"name":   "score",
+				"schema": map[string]any{"type": "integer"},
+			},
+			method: http.MethodPost,
+			path:   "/engine/schemas",
+			body:   `{"name":"score","schema":{"type":"integer"}}`,
+		},
+		{
+			tool: "update_schema",
+			args: map[string]any{
+				"name":   "score",
+				"schema": map[string]any{"type": "integer"},
+			},
+			method: http.MethodPut,
+			path:   "/engine/schemas/score",
+			body:   `{"name":"score","schema":{"type":"integer"}}`,
+		},
+		{
+			tool:   "unregister_schema",
+			args:   map[string]any{"name": "score"},
+			method: http.MethodDelete,
+			path:   "/engine/schemas/score",
+		},
 	} {
 		t.Run(tc.tool+" "+tc.path, func(t *testing.T) {
 			hc := &http.Client{
@@ -205,6 +242,10 @@ func TestToolsRejectMissingArgs(t *testing.T) {
 		{tool: "update_feed", args: map[string]any{"feed": map[string]any{"id": "x"}}},
 		{tool: "update_feed", args: map[string]any{"id": "x", "feed": empty}},
 		{tool: "unregister_feed", args: map[string]any{"id": ""}},
+		{tool: "get_schema", args: map[string]any{"name": ""}},
+		{tool: "register_schema", args: map[string]any{"name": "score"}},
+		{tool: "update_schema", args: map[string]any{"name": "score"}},
+		{tool: "unregister_schema", args: map[string]any{"name": ""}},
 	} {
 		assert.True(t, callToolFails(t, c, tc.tool, tc.args), tc.tool)
 	}
@@ -261,6 +302,11 @@ func TestToolsReportEngineFailures(t *testing.T) {
 		"unregister_feed":           {"id": "total"},
 		"register_feed":             {"feed": feed},
 		"update_feed":               {"id": "total", "feed": feed},
+		"list_schemas":              {},
+		"get_schema":                {"name": "score"},
+		"register_schema":           {"name": "score", "schema": map[string]any{}},
+		"update_schema":             {"name": "score", "schema": map[string]any{}},
+		"unregister_schema":         {"name": "score"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			assert.True(t, callToolFails(t, c, name, args))

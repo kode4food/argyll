@@ -10,6 +10,10 @@ Required `first` and `last` need a value and can fail with empty init. `some` an
 
 `preview_plan` reports selected Steps and missing external input names. It does not execute scripts, prove service availability, or guarantee runtime collection and matching will succeed. Goals name Steps, not Attributes. The `else` chain supplies fallback goal sets when an earlier set becomes impossible.
 
+## Schemas
+
+An Attribute name accepts any JSON value until `register_schema` gives it a Schema, a JSON Schema 2020-12 document that `update_schema` replaces. Registration checks the const values and optional defaults of Steps that declare the name, with `some` and `all` defaults as arrays of conforming values, and rejects a schema change that breaks one. Each plan records the schemas of the names its Steps declare, so a running Flow keeps the schemas it started with. Runtime values pass through as they arrive. Agent Steps see their typed inputs and outputs, and the agent worker sends mismatched `finish` outputs back to the model to correct.
+
 ## Flow outcome and settlement
 
 `get_flow_status` and `query_flows` report `active` until the Flow deactivates, then `completed` or `failed`. `get_flow` reports the outcome as soon as the Flow turns terminal, while work, child Flows, or compensation may still be settling; `deactivated_at` is set once settlement finishes. `query_flows` lists root Flows only.

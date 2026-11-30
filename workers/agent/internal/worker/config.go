@@ -43,9 +43,10 @@ type (
 
 	// Capabilities describes a model's availability, effort options, and API endpoint
 	Capabilities struct {
-		Efforts  []api.Effort `json:"efforts,omitempty"`
-		Hidden   bool         `json:"hidden,omitempty"`
-		Endpoint string       `json:"endpoint,omitempty"`
+		Efforts    []api.Effort `json:"efforts,omitempty"`
+		Hidden     bool         `json:"hidden,omitempty"`
+		Endpoint   string       `json:"endpoint,omitempty"`
+		TypedTools bool         `json:"typed_tools,omitempty"`
 	}
 
 	// ModelKey identifies a model by its provider and model ID
@@ -126,10 +127,13 @@ func LoadConfig(defaults Defaults) (*Config, error) {
 	}, nil
 }
 
-// ReadJSON decodes an optional JSON configuration file
+// ReadJSON decodes optional JSON configuration, given inline as an object or as a file path
 func ReadJSON(path string, v any) error {
 	if path == "" {
 		return nil
+	}
+	if strings.HasPrefix(strings.TrimSpace(path), "{") {
+		return json.Unmarshal([]byte(path), v)
 	}
 	b, err := os.ReadFile(path)
 	if err != nil {

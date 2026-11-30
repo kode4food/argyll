@@ -25,7 +25,7 @@ type (
 	}
 )
 
-func operationsPayload(ops []opSpec) []Operation {
+func operationsPayload(ops []opSpec, components openapi.Schemas) []Operation {
 	res := make([]Operation, 0, len(ops))
 	for _, op := range ops {
 		res = append(res, Operation{
@@ -36,8 +36,8 @@ func operationsPayload(ops []opSpec) []Operation {
 			Summary:     op.Summary,
 			Description: op.Description,
 			Entity:      op.Entity,
-			Inputs:      payloadArgs(op.Inputs),
-			Outputs:     payloadArgs(op.Outputs),
+			Inputs:      payloadArgs(op.Inputs, components),
+			Outputs:     payloadArgs(op.Outputs, components),
 			Rationale:   opRationale(op),
 			Ambiguities: opAmbiguities(op),
 		})
@@ -45,7 +45,7 @@ func operationsPayload(ops []opSpec) []Operation {
 	return res
 }
 
-func payloadArgs(args []argSpec) []Arg {
+func payloadArgs(args []argSpec, components openapi.Schemas) []Arg {
 	res := make([]Arg, 0, len(args))
 	for _, arg := range args {
 		item := Arg{
@@ -64,6 +64,7 @@ func payloadArgs(args []argSpec) []Arg {
 		if arg.Schema != nil {
 			item.Schema = arg.Schema
 		}
+		item.JSONSchema = jsonSchema(arg.Source, components)
 		res = append(res, item)
 	}
 	return res

@@ -24,6 +24,7 @@ func NewCatalogState() api.CatalogState {
 		},
 		Feeds:      api.Feeds{},
 		Attributes: api.AttributeGraph{},
+		Schemas:    api.Schemas{},
 	}
 }
 
@@ -39,15 +40,18 @@ func IsCatalogEventID(id timebox.AggregateID) bool {
 
 func makeCatalogAppliers() timebox.Appliers[api.CatalogState] {
 	return MakeAppliers(map[api.EventType]timebox.Applier[api.CatalogState]{
-		api.EventTypeStepRegistered:    timebox.MakeApplier(stepRegistered),
-		api.EventTypeStepUnregistered:  timebox.MakeApplier(stepUnregistered),
-		api.EventTypeStepUpdated:       timebox.MakeApplier(stepUpdated),
-		api.EventTypeSpaceRegistered:   timebox.MakeApplier(spaceRegistered),
-		api.EventTypeSpaceUpdated:      timebox.MakeApplier(spaceUpdated),
-		api.EventTypeSpaceUnregistered: timebox.MakeApplier(spaceUnregistered),
-		api.EventTypeFeedRegistered:    timebox.MakeApplier(feedRegistered),
-		api.EventTypeFeedUpdated:       timebox.MakeApplier(feedUpdated),
-		api.EventTypeFeedUnregistered:  timebox.MakeApplier(feedUnregistered),
+		api.EventTypeStepRegistered:     timebox.MakeApplier(stepRegistered),
+		api.EventTypeStepUnregistered:   timebox.MakeApplier(stepUnregistered),
+		api.EventTypeStepUpdated:        timebox.MakeApplier(stepUpdated),
+		api.EventTypeSpaceRegistered:    timebox.MakeApplier(spaceRegistered),
+		api.EventTypeSpaceUpdated:       timebox.MakeApplier(spaceUpdated),
+		api.EventTypeSpaceUnregistered:  timebox.MakeApplier(spaceUnregistered),
+		api.EventTypeFeedRegistered:     timebox.MakeApplier(feedRegistered),
+		api.EventTypeFeedUpdated:        timebox.MakeApplier(feedUpdated),
+		api.EventTypeFeedUnregistered:   timebox.MakeApplier(feedUnregistered),
+		api.EventTypeSchemaRegistered:   timebox.MakeApplier(schemaRegistered),
+		api.EventTypeSchemaUpdated:      timebox.MakeApplier(schemaUpdated),
+		api.EventTypeSchemaUnregistered: timebox.MakeApplier(schemaUnregistered),
 	})
 }
 
@@ -67,6 +71,24 @@ func feedUnregistered(
 	cat api.CatalogState, ev *timebox.Event, data api.FeedUnregisteredEvent,
 ) api.CatalogState {
 	return cat.DeleteFeed(data.FeedID).SetLastUpdated(ev.Timestamp)
+}
+
+func schemaRegistered(
+	cat api.CatalogState, ev *timebox.Event, data api.SchemaRegisteredEvent,
+) api.CatalogState {
+	return cat.SetSchema(data.Schema).SetLastUpdated(ev.Timestamp)
+}
+
+func schemaUpdated(
+	cat api.CatalogState, ev *timebox.Event, data api.SchemaUpdatedEvent,
+) api.CatalogState {
+	return cat.SetSchema(data.Schema).SetLastUpdated(ev.Timestamp)
+}
+
+func schemaUnregistered(
+	cat api.CatalogState, ev *timebox.Event, data api.SchemaUnregisteredEvent,
+) api.CatalogState {
+	return cat.DeleteSchema(data.Name).SetLastUpdated(ev.Timestamp)
 }
 
 func stepRegistered(

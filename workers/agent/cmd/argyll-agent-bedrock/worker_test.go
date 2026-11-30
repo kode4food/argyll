@@ -60,10 +60,13 @@ func TestWorker(t *testing.T) {
 			assert.NoError(t, err)
 			return p
 		},
-		Credentials: credentials,
-		MissingKey:  "AWS_REGION",
-		CacheWrites: true,
-		Reply:       reply,
+		Credentials:   credentials,
+		MissingKey:    "AWS_REGION",
+		CacheWrites:   true,
+		Reply:         reply,
+		Empty:         empty,
+		EmptyErr:      bedrock.ErrNoMessage,
+		RejectsEffort: true,
 		System: func(body map[string]any) any {
 			return body["system"]
 		},
@@ -149,6 +152,19 @@ func reply(r workertest.Reply) string {
 			"cacheWriteInputTokens": u.CacheOutput,
 		},
 		"metrics": map[string]any{"latencyMs": 1},
+	})
+	return string(b)
+}
+
+func empty(u workertest.Usage) string {
+	b, _ := json.Marshal(map[string]any{
+		"output":     map[string]any{},
+		"stopReason": "end_turn",
+		"usage": map[string]any{
+			"inputTokens":  u.Input,
+			"outputTokens": u.Output,
+			"totalTokens":  u.Input + u.Output,
+		},
 	})
 	return string(b)
 }

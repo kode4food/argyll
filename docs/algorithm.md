@@ -163,6 +163,7 @@ CREATE_PLAN(request):
     build consumer edges for their inputs supplied by init or planned providers
     record missing external required inputs
     classify visited, excluded steps as satisfied, blocked, or missing
+    copy the catalog schema of every attribute name the included steps declare
 
     FOR each included step with child goals:
         reject recursive nesting through an ancestor step
@@ -217,6 +218,8 @@ OUTPUTS_ALREADY_SATISFIED(step):
     require at least one declared output
     require every output name to be in satisfied
 ```
+
+An attribute name accepts any JSON value until the catalog registers a JSON Schema for it. A plan copies the schemas of the names its steps declare, including the child plans it precomputes, so a long-lived flow keeps the schemas it started with. The engine checks schemas when steps and schemas are registered, against const values and optional defaults, and passes runtime values through as they arrive.
 
 The preview planner uses the same traversal: it selects strict providers when any exist, otherwise it includes all candidate providers for that input. A submitted plan validates its external required inputs against the names declared in init before execution.
 

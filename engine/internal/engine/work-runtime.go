@@ -50,6 +50,10 @@ func (r *txRuntime) Metadata() api.Metadata {
 	return r.tx.Value().Metadata
 }
 
+func (r *txRuntime) Schemas() api.Schemas {
+	return r.tx.Value().Plan.Schemas
+}
+
 func (r *txRuntime) CallbackSecret(tkn api.Token) string {
 	return r.tx.secrets[tkn]
 }

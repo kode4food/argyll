@@ -43,9 +43,11 @@ func TestWorker(t *testing.T) {
 			cfg.Capabilities = models.Capabilities
 			return gemini.NewProvider(cfg)
 		},
-		Credentials: credentials,
-		MissingKey:  "GEMINI_API_KEY",
-		Reply:       reply,
+		Credentials:   credentials,
+		MissingKey:    "GEMINI_API_KEY",
+		Reply:         reply,
+		Empty:         empty,
+		RejectsEffort: true,
 		System: func(body map[string]any) any {
 			return body["system_instruction"]
 		},
@@ -112,6 +114,19 @@ func reply(r workertest.Reply) string {
 			"total_input_tokens":  u.Input,
 			"total_output_tokens": u.Output,
 			"total_cached_tokens": u.CacheInput,
+		},
+	})
+	return string(b)
+}
+
+func empty(u workertest.Usage) string {
+	b, _ := json.Marshal(map[string]any{
+		"id":     "interaction",
+		"status": "completed",
+		"steps":  []any{},
+		"usage": map[string]any{
+			"total_input_tokens":  u.Input,
+			"total_output_tokens": u.Output,
 		},
 	})
 	return string(b)

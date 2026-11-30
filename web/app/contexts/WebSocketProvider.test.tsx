@@ -45,6 +45,8 @@ jest.mock("@/app/store/flowStore", () => ({
     removeSpace: jest.fn(),
     setFeed: jest.fn(),
     removeFeed: jest.fn(),
+    setSchema: jest.fn(),
+    removeSchema: jest.fn(),
     setWatchedFeeds: jest.fn(),
     setWatchedFeed: jest.fn(),
     watchedFeeds: {},
@@ -119,6 +121,9 @@ describe("WebSocketProvider", () => {
           "feed_registered",
           "feed_unregistered",
           "feed_updated",
+          "schema_registered",
+          "schema_unregistered",
+          "schema_updated",
         ],
       },
       expect.any(Function)
@@ -311,6 +316,7 @@ describe("WebSocketProvider", () => {
         },
         selected: { risk: ["step-1"] },
       },
+      {},
       {}
     );
   });
@@ -334,6 +340,38 @@ describe("WebSocketProvider", () => {
     expect(flowStore.__storeState.setFeed).toHaveBeenCalledWith({ id: "a" });
     expect(flowStore.__storeState.setFeed).toHaveBeenCalledWith({ id: "b" });
     expect(flowStore.__storeState.removeFeed).toHaveBeenCalledWith("c");
+  });
+
+  test("dispatches catalog events to schema handlers", () => {
+    const client = makeClient();
+    useWebSocketClientMock.mockReturnValue(client);
+
+    render(
+      <WebSocketProvider>
+        <div>child</div>
+      </WebSocketProvider>
+    );
+
+    const catalogHandler = client.subscribe.mock.calls[0][1];
+    const order = { name: "order", schema: { type: "object" } };
+    const total = { name: "total", schema: { type: "number" } };
+    catalogHandler({
+      type: "schema_registered",
+      data: { schema: order },
+    });
+    catalogHandler({
+      type: "schema_updated",
+      data: { schema: total },
+    });
+    catalogHandler({
+      type: "schema_unregistered",
+      data: { name: "order" },
+    });
+
+    const flowStore = require("@/app/store/flowStore");
+    expect(flowStore.__storeState.setSchema).toHaveBeenCalledWith(order);
+    expect(flowStore.__storeState.setSchema).toHaveBeenCalledWith(total);
+    expect(flowStore.__storeState.removeSchema).toHaveBeenCalledWith("order");
   });
 
   test("initializes health from cluster subscribed state", () => {

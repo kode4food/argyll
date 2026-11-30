@@ -39,6 +39,7 @@ export type {
   Feed,
   FeedState,
   FeedResponse,
+  Schema,
   ExecutionPlan,
   FlowContext,
   FlowSummary,

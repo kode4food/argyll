@@ -161,6 +161,7 @@ func build(args planArgs) (*api.ExecutionPlan, error) {
 		Steps:      pb.steps,
 		Attributes: pb.attributes,
 		Feeds:      planFeeds(&args.catalog, pb.steps),
+		Schemas:    planSchemas(&args.catalog, pb.steps),
 		Excluded:   excluded,
 	}, nil
 }

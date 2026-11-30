@@ -21,6 +21,7 @@ type (
 		step    *api.Step
 		inputs  api.Args
 		meta    api.Metadata
+		schemas api.Schemas
 		secrets map[api.Token]string
 		flowID  api.FlowID
 		stepID  api.StepID
@@ -51,6 +52,11 @@ func (e *ExecContext) Metadata() api.Metadata {
 	return e.meta
 }
 
+// Schemas returns the Schemas the Flow's plan recorded
+func (e *ExecContext) Schemas() api.Schemas {
+	return e.schemas
+}
+
 func (e *ExecContext) UpdateHealth(s api.HealthStatus, cause error) error {
 	return e.engine.UpdateStepHealth(e.stepID, s, errorText(cause))
 }
@@ -69,6 +75,7 @@ func (tx *flowTx) executeStartedWork(
 		step:    st,
 		inputs:  inputs,
 		meta:    meta,
+		schemas: tx.Value().Plan.Schemas,
 		secrets: tx.secrets,
 	}
 	execCtx.executeWorkItems(items)

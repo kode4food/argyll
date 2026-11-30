@@ -1,6 +1,8 @@
 package engine
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"time"
 
@@ -17,7 +19,7 @@ func (tx *flowTx) lookupMemoized(st *api.Step, inputs api.Args) (api.Args, bool,
 	if st.DefaultedHandling() != api.HandlingMemoized {
 		return nil, false, nil
 	}
-	path, err := memoPath(st, inputs)
+	path, err := memoPath(st, inputs, tx.Value().Plan.Schemas)
 	if err != nil {
 		return nil, false, err
 	}
@@ -59,7 +61,7 @@ func (tx *flowTx) recordMemoized(sid api.StepID, tkn api.Token, outputs api.Args
 		return nil
 	}
 	ex := fl.Executions[sid]
-	path, err := memoPath(st, ex.Inputs.Apply(ex.WorkItems[tkn].Inputs))
+	path, err := memoPath(st, ex.Inputs.Apply(ex.WorkItems[tkn].Inputs), fl.Plan.Schemas)
 	if err != nil {
 		return err
 	}
@@ -98,7 +100,9 @@ func (tx *flowTx) memoDeadline(st *api.Step) time.Time {
 	return tx.Now().Add(time.Duration(ttl) * time.Millisecond)
 }
 
-func memoPath(st *api.Step, inputs api.Args) ([]string, error) {
+// memoPath keys a memoized result by Step and inputs. An agent's schemas shape what its model sees,
+// so they key its results too
+func memoPath(st *api.Step, inputs api.Args, schemas api.Schemas) ([]string, error) {
 	stepKey, err := st.HashKey()
 	if err != nil {
 		return nil, err
@@ -107,5 +111,15 @@ func memoPath(st *api.Step, inputs api.Args) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return []string{"memo", stepKey, inputKey}, nil
+	path := []string{"memo", stepKey, inputKey}
+	declared := st.DeclaredSchemas(schemas)
+	if st.Type != api.StepTypeAgent || len(declared) == 0 {
+		return path, nil
+	}
+	data, err := json.Marshal(declared)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(data)
+	return append(path, hex.EncodeToString(sum[:])), nil
 }

@@ -27,6 +27,8 @@ This MCP server exposes both the Argyll runtime surface and an OpenAPI-driven de
 - `register_space`, `update_space`, `unregister_space` - manage spaces.
 - `list_feeds`, `get_feed` - read feeds and their current values.
 - `register_feed`, `update_feed`, `unregister_feed` - manage feeds.
+- `list_schemas`, `get_schema` - read the Schemas that give Attribute names a type.
+- `register_schema`, `update_schema`, `unregister_schema` - manage Schemas.
 - `engine_state` - fetch the current engine state.
 - `agent_capabilities` - discover worker-provided models, efforts, and MCP tools before configuring agent Steps.
 - `list_step_health` - list health for all steps.
@@ -36,7 +38,7 @@ This MCP server exposes both the Argyll runtime surface and an OpenAPI-driven de
 ## Resources
 
 - `/engine/api` - full engine OpenAPI schema as YAML.
-- `/engine/semantics` - init declarations, collection policies, Flow settlement, and Feed timing and versions.
+- `/engine/semantics` - init declarations, collection policies, Schemas, Flow settlement, and Feed timing and versions.
 
 - `/sdk/steps` - SDK step implementation guidance.
 - `/sdk/go/steps` - Go SDK step patterns.

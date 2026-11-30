@@ -149,6 +149,29 @@ func TestAgentInvokeErrors(t *testing.T) {
 	assert.ErrorIs(t, err, api.ErrWorkNotCompleted)
 }
 
+func TestAgentInvokeSchemas(t *testing.T) {
+	var got api.AgentRequest
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.NoError(t, json.NewDecoder(r.Body).Decode(&got))
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer srv.Close()
+
+	h := builtins.Agent(
+		builtins.AgentWorkers{builtins.AnyProvider: srv.URL},
+		builtins.BaseCallbackURL("http://engine"), agentTimeout,
+	)
+	rt, _ := newRuntime("flow-1", "step-1", api.Metadata{})
+	rt.schemas = api.Schemas{
+		"score": {Name: "score", Schema: json.RawMessage(`{"type":"number"}`)},
+		"other": {Name: "other", Schema: json.RawMessage(`{"type":"string"}`)},
+	}
+	assert.NoError(t, h.Invoke(rt, newAgentStep(), api.Args{"order": "o-1"}, "token-1"))
+	if assert.Len(t, got.Schemas, 1) {
+		assert.JSONEq(t, `{"type":"number"}`, string(got.Schemas["score"].Schema))
+	}
+}
+
 func newAgentStep() *api.Step {
 	return agentStep(func(c api.AgentConfig) api.AgentConfig {
 		return c

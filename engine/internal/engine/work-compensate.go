@@ -229,6 +229,7 @@ func (tx *flowTx) compensationContext(st *api.Step) *ExecContext {
 		engine:  tx.Engine,
 		step:    st,
 		meta:    tx.Value().Metadata,
+		schemas: tx.Value().Plan.Schemas,
 		secrets: tx.secrets,
 		flowID:  tx.flowID,
 		stepID:  st.ID,

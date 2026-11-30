@@ -43,6 +43,7 @@ type (
 		FlowID() api.FlowID
 		StepID() api.StepID
 		Metadata() api.Metadata
+		Schemas() api.Schemas
 		CompleteWork(api.Token, api.Args) error
 		RetryWork(api.Token, error) error
 		FailWork(api.Token, error) error

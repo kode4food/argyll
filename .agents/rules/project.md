@@ -42,7 +42,7 @@ examples/        # Sample step implementations
 
 - Script security has sandboxing but no resource limits
 - Flows activate immediately; there is no separate pending flow state
-- Server-side input validation checks required inputs but does not validate input types or semantics
+- Schemas check const values and optional defaults at registration, and runtime values pass through as they arrive
 
 ## API
 

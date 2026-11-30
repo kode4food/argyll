@@ -24,6 +24,7 @@ type (
 		flowID        api.FlowID
 		stepID        api.StepID
 		meta          api.Metadata
+		schemas       api.Schemas
 		completeToken api.Token
 		completeOut   api.Args
 		completeCalls int
@@ -146,6 +147,10 @@ func (r *testRuntime) StepID() api.StepID {
 
 func (r *testRuntime) Metadata() api.Metadata {
 	return r.meta
+}
+
+func (r *testRuntime) Schemas() api.Schemas {
+	return r.schemas
 }
 
 func (r *testRuntime) CallbackSecret(api.Token) string {

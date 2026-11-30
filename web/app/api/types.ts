@@ -365,6 +365,14 @@ export interface Feed {
   space_id?: string;
 }
 
+// The JSON Schema registered for an Attribute name. Names with a Schema are
+// typed, and every other name accepts any JSON value
+export interface Schema {
+  name: string;
+  description?: string;
+  schema: unknown;
+}
+
 export interface FeedState {
   id: string;
   version: string;

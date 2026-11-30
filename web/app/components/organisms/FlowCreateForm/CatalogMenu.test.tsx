@@ -39,6 +39,11 @@ jest.mock("@/app/components/organisms/FeedManager", () => ({
   default: mockManager("Feeds"),
 }));
 
+jest.mock("@/app/components/organisms/SchemaManager", () => ({
+  __esModule: true,
+  default: mockManager("Schemas"),
+}));
+
 const openMenu = () =>
   fireEvent.click(
     screen.getByRole("button", { name: t("flowCreate.catalogMenu") })
@@ -56,11 +61,15 @@ describe("CatalogMenu", () => {
     expect(
       screen.getByRole("menuitem", { name: t("feedManager.title") })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: t("schemaManager.title") })
+    ).toBeInTheDocument();
   });
 
   test.each([
     ["spaceManager.title", "Spaces open"],
     ["feedManager.title", "Feeds open"],
+    ["schemaManager.title", "Schemas open"],
   ])("opens %s and closes it", (labelKey, opened) => {
     render(<CatalogMenu />);
     openMenu();

@@ -160,7 +160,8 @@ func (p *Provider) Open(ch *worker.Chat) (worker.Convo, error) {
 
 // Turn runs one OpenAI-compatible model turn
 func (o *openAIConvo) Turn(ctx context.Context) (worker.Turn, error) {
-	comp, err := o.client.Chat.Completions.New(ctx, o.params)
+	// Some compatible servers stream unless the request says otherwise
+	comp, err := o.client.Chat.Completions.New(ctx, o.params, option.WithJSONSet("stream", false))
 	if err != nil {
 		return worker.Turn{}, openAIProblem(err)
 	}

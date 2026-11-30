@@ -1,5 +1,6 @@
 import { useAuthStore } from "@/app/store/authStore";
 import {
+  Schema,
   ExecutionPlan,
   Feed,
   FeedResponse,
@@ -31,6 +32,10 @@ export interface ExecutionPlanOptions {
   spaceId?: string;
   signal?: AbortSignal;
 }
+
+// Attribute names may hold slashes, so each name travels percent-encoded
+const schemaPath = (name: string): string =>
+  `/engine/schemas/${encodeURIComponent(name)}`;
 
 export class ArgyllApi {
   private readonly baseURL: string;
@@ -182,6 +187,29 @@ export class ArgyllApi {
 
   async unregisterFeed(feedId: string): Promise<void> {
     await this.request(`/engine/feeds/${feedId}`, { method: "DELETE" });
+  }
+
+  async registerSchema(schema: Schema): Promise<Schema> {
+    const response = await this.request<{ schema: Schema }>("/engine/schemas", {
+      method: "POST",
+      body: JSON.stringify(schema),
+    });
+    return response.schema;
+  }
+
+  async updateSchema(schema: Schema): Promise<Schema> {
+    const response = await this.request<{ schema: Schema }>(
+      schemaPath(schema.name),
+      {
+        method: "PUT",
+        body: JSON.stringify(schema),
+      }
+    );
+    return response.schema;
+  }
+
+  async unregisterSchema(name: string): Promise<void> {
+    await this.request(schemaPath(name), { method: "DELETE" });
   }
 
   async startFlow(request: StartFlowRequest): Promise<unknown> {

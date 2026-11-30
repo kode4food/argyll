@@ -15,6 +15,7 @@ type (
 		Children   map[StepID]*ExecutionPlan `json:"children,omitempty"`
 		Attributes AttributeGraph            `json:"attributes"`
 		Feeds      PlanFeeds                 `json:"feeds,omitempty"`
+		Schemas    Schemas                   `json:"schemas,omitempty"`
 		Goals      Goals                     `json:"goals"`
 		Required   []Name                    `json:"required"`
 	}

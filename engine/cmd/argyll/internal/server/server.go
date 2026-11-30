@@ -48,6 +48,8 @@ func (s *Server) WithAuthenticator(a auth.Authenticator) *Server {
 // SetupRoutes configures and returns the HTTP router with all API endpoints
 func (s *Server) SetupRoutes() *gin.Engine {
 	router := gin.New()
+	// Match on the escaped path, so a percent-encoded slash stays inside one path parameter
+	router.UseRawPath = true
 	// Gin's request dump leaves callback paths and WebSocket credentials intact
 	router.Use(gin.CustomRecoveryWithWriter(nil, func(c *gin.Context, _ any) {
 		slog.Error("HTTP handler panic", slog.String("stack", string(debug.Stack())))
@@ -98,6 +100,13 @@ func (s *Server) SetupRoutes() *gin.Engine {
 		reader.GET("/feeds/:feed_id", s.getFeed)
 		admin.PUT("/feeds/:feed_id", s.updateFeed)
 		admin.DELETE("/feeds/:feed_id", s.deleteFeed)
+
+		// Schema endpoints. Attribute names travel percent-encoded, so a name may hold a slash
+		reader.GET("/schemas", s.listSchemas)
+		admin.POST("/schemas", s.createSchema)
+		reader.GET("/schemas/:name", s.getSchema)
+		admin.PUT("/schemas/:name", s.updateSchema)
+		admin.DELETE("/schemas/:name", s.deleteSchema)
 
 		// Health endpoints
 		reader.GET("/health", s.handleEngineHealth)

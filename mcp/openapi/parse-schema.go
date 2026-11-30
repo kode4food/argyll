@@ -33,6 +33,7 @@ func outputsFromSchema(ref *openapi.SchemaRef, entity string) []argSpec {
 			out = append(out, argSpec{
 				Name:       api.Name(entity),
 				Type:       "object",
+				Source:     ref,
 				Location:   "response",
 				Path:       "$",
 				Confidence: "medium",
@@ -43,6 +44,7 @@ func outputsFromSchema(ref *openapi.SchemaRef, entity string) []argSpec {
 				Name:       canonicalName(name, ""),
 				Service:    name,
 				Type:       schemaRefType(prop),
+				Source:     prop,
 				Location:   "response",
 				Confidence: confidence(name, ""),
 			})
@@ -52,6 +54,7 @@ func outputsFromSchema(ref *openapi.SchemaRef, entity string) []argSpec {
 			out = append(out, argSpec{
 				Name:       api.Name(pluralName(entity)),
 				Type:       "array",
+				Source:     ref,
 				Location:   "response",
 				Path:       "$",
 				Confidence: "medium",
@@ -64,6 +67,7 @@ func outputsFromSchema(ref *openapi.SchemaRef, entity string) []argSpec {
 				Name:       canonicalName(name, entity),
 				Service:    name,
 				Type:       schemaRefType(prop),
+				Source:     prop,
 				Location:   "response",
 				Confidence: confidence(name, entity),
 			})

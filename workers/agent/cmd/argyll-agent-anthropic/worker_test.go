@@ -42,6 +42,7 @@ func TestWorker(t *testing.T) {
 		MissingKey:  "ANTHROPIC_API_KEY",
 		CacheWrites: true,
 		Reply:       reply,
+		Empty:       empty,
 		System: func(body map[string]any) any {
 			return body["system"]
 		},
@@ -93,6 +94,22 @@ func reply(r workertest.Reply) string {
 			"output_tokens":               u.Output,
 			"cache_read_input_tokens":     u.CacheInput,
 			"cache_creation_input_tokens": u.CacheOutput,
+		},
+	})
+	return string(b)
+}
+
+func empty(u workertest.Usage) string {
+	b, _ := json.Marshal(map[string]any{
+		"id":          "msg",
+		"type":        "message",
+		"role":        "assistant",
+		"model":       "m",
+		"content":     []any{},
+		"stop_reason": "end_turn",
+		"usage": map[string]any{
+			"input_tokens":  u.Input,
+			"output_tokens": u.Output,
 		},
 	})
 	return string(b)

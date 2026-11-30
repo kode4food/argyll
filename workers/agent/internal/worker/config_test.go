@@ -90,6 +90,18 @@ func TestLoadConfig(t *testing.T) {
 		assert.Equal(t, want, cfg)
 	})
 
+	t.Run("reads inline capabilities", func(t *testing.T) {
+		t.Setenv("MODEL_CAPABILITIES", ` {"apple/system": {"typed_tools": true}}`)
+		cfg, err := worker.LoadConfig(worker.Defaults{Prices: `{}`, Capabilities: `{}`})
+		if assert.NoError(t, err) {
+			key := worker.ModelKey{
+				Provider: "apple",
+				Model:    "system",
+			}
+			assert.True(t, cfg.Capabilities[key].TypedTools)
+		}
+	})
+
 	t.Run("rejects invalid configuration", func(t *testing.T) {
 		for _, tc := range []struct {
 			name      string

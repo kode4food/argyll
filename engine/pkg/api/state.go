@@ -33,6 +33,7 @@ type (
 		Spaces      Spaces         `json:"spaces"`
 		Feeds       Feeds          `json:"feeds"`
 		Attributes  AttributeGraph `json:"attributes"`
+		Schemas     Schemas        `json:"schemas"`
 	}
 
 	// Spaces contains the defined Spaces and the Steps they select
@@ -267,6 +268,18 @@ func (c CatalogState) SetFeed(id FeedID, feed *Feed) CatalogState {
 // DeleteFeed returns a new CatalogState with the specified feed removed
 func (c CatalogState) DeleteFeed(id FeedID) CatalogState {
 	c.Feeds = c.Feeds.Delete(id)
+	return c
+}
+
+// SetSchema returns a new CatalogState with the Attribute name's schema registered
+func (c CatalogState) SetSchema(s *Schema) CatalogState {
+	c.Schemas = c.Schemas.Set(s.Name, s)
+	return c
+}
+
+// DeleteSchema returns a new CatalogState with the Attribute name's schema removed
+func (c CatalogState) DeleteSchema(name Name) CatalogState {
+	c.Schemas = c.Schemas.Delete(name)
 	return c
 }
 

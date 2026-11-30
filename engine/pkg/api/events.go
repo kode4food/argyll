@@ -53,6 +53,21 @@ type (
 		FeedID FeedID `json:"feed_id"`
 	}
 
+	// SchemaRegisteredEvent is emitted when an Attribute name gains a schema
+	SchemaRegisteredEvent struct {
+		Schema *Schema `json:"schema"`
+	}
+
+	// SchemaUpdatedEvent is emitted when an Attribute name's schema is replaced
+	SchemaUpdatedEvent struct {
+		Schema *Schema `json:"schema"`
+	}
+
+	// SchemaUnregisteredEvent is emitted when an Attribute name returns to untyped
+	SchemaUnregisteredEvent struct {
+		Name Name `json:"name"`
+	}
+
 	// FeedFoldedEvent records the value one contribution produced
 	FeedFoldedEvent struct {
 		Value   any    `json:"value"`
@@ -256,6 +271,9 @@ const (
 	EventTypeFeedRegistered     EventType = "feed_registered"
 	EventTypeFeedUpdated        EventType = "feed_updated"
 	EventTypeFeedUnregistered   EventType = "feed_unregistered"
+	EventTypeSchemaRegistered   EventType = "schema_registered"
+	EventTypeSchemaUpdated      EventType = "schema_updated"
+	EventTypeSchemaUnregistered EventType = "schema_unregistered"
 	EventTypeFeedFolded         EventType = "feed_folded"
 	EventTypeFeedFoldFailed     EventType = "feed_fold_failed"
 	EventTypeStepHealthChanged  EventType = "step_health_changed"

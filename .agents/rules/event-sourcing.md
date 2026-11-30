@@ -328,6 +328,9 @@ func reconstructState(aggregateID ID) State {
 - `feed_registered` - Feed added to the catalog
 - `feed_updated` - Feed definition replaced
 - `feed_unregistered` - Feed removed from the catalog
+- `schema_registered` - Schema registered for an Attribute name
+- `schema_updated` - Schema replaced
+- `schema_unregistered` - Schema removed, returning its Attribute name to untyped
 
 **Feed aggregate events** (folded value of one Feed definition version, in the flow store):
 
