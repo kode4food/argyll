@@ -135,11 +135,9 @@ const SchemaManagerForm: React.FC<SchemaManagerFormProps> = ({ editor }) => {
             language="json"
           />
         </div>
-        <div className={styles.note}>
-          {isSchemaValid
-            ? t("schemaManager.schemaHint")
-            : t("schemaManager.schemaInvalid")}
-        </div>
+        {!isSchemaValid && (
+          <div className={styles.note}>{t("schemaManager.schemaInvalid")}</div>
+        )}
       </div>
 
       <div className={styles.field}>

@@ -6,16 +6,18 @@
 }
 
 .consumers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-xs);
   margin: 0;
   padding: 0;
+  overflow: hidden;
   list-style: none;
   font-size: var(--text-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .consumer {
+  display: inline-block;
+  margin-right: var(--spacing-xs);
   padding: 2px var(--spacing-sm);
   background-color: var(--overlay-dark-30);
   border-radius: var(--radius-md);

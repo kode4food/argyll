@@ -354,7 +354,6 @@
   "schemaManager.nameLabel": "Attribute",
   "schemaManager.descriptionLabel": "Descrizione",
   "schemaManager.descriptionPlaceholder": "Come appaiono i valori di questo Attribute",
-  "schemaManager.schemaHint": "JSON Schema 2020-12. I riferimenti si risolvono in questo documento tramite $defs",
   "schemaManager.schemaInvalid": "Lo schema deve essere un oggetto JSON o un booleano",
   "schemaManager.consumersLabel": "Dichiarato da",
   "schemaManager.consumersEmpty": "Nessuno Step registrato dichiara questo Attribute",
