@@ -168,9 +168,9 @@ describe("SpaceManager", () => {
     open();
 
     expect(
-      screen.getByRole("button", { name: "Risk risk" })
+      screen.getByRole("button", { name: "Risk (risk) Risk steps" })
     ).toBeInTheDocument();
-    expect(screen.getByText("risk")).toBeInTheDocument();
+    expect(screen.getByText("(risk)")).toBeInTheDocument();
   });
 
   test("focuses the selector when starting a new Space", () => {
@@ -684,7 +684,7 @@ describe("SpaceManager", () => {
     open();
 
     expect(
-      screen.getByRole("button", { name: "Risk risk" })
+      screen.getByRole("button", { name: "Risk (risk) Risk steps" })
     ).toBeInTheDocument();
     await waitFor(() =>
       expect(

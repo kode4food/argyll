@@ -36,22 +36,10 @@
   padding: 0 var(--spacing-sm);
 }
 
-.cell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 /* fit-content() takes no minimum, so the name cells hold the column open.
-   Qualified to outrank the list item's min-width reset on its spans */
-.row > .cell {
+   Qualified to outrank the list item's min-width reset on its label */
+.row > :first-child {
   min-width: 12.5cqi;
-}
-
-.cell > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Styled like the manager's inputs, but growing with multi-line values, so it

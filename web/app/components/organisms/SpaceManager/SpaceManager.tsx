@@ -1,4 +1,5 @@
 import React from "react";
+import ManagerListItem from "@/app/components/molecules/ManagerListItem";
 import Modal from "@/app/components/molecules/Modal";
 import { useT } from "@/app/i18n";
 import { useTagVocabulary } from "@/app/hooks/useTagVocabulary";
@@ -107,15 +108,13 @@ const SpaceManager: React.FC<SpaceManagerProps> = ({
             <div className={styles.empty}>{t("spaceManager.empty")}</div>
           )}
           {editor.spaces.map((space) => (
-            <button
+            <ManagerListItem
               key={space.id}
-              type="button"
-              className={styles.listItem}
+              name={space.name}
+              id={space.id}
+              description={space.description}
               onClick={() => editor.openEditor(space)}
-            >
-              <span>{space.name}</span>
-              <span className={styles.listItemId}>{space.id}</span>
-            </button>
+            />
           ))}
         </div>
       )}

@@ -1,5 +1,6 @@
 import React from "react";
 import ComboInput from "@/app/components/molecules/ComboInput";
+import ManagerListItem from "@/app/components/molecules/ManagerListItem";
 import Modal from "@/app/components/molecules/Modal";
 import ScriptEditor from "@/app/components/molecules/ScriptEditor";
 import { useT } from "@/app/i18n";
@@ -180,17 +181,12 @@ const SchemaManager: React.FC<SchemaManagerProps> = ({ isOpen, onClose }) => {
           <div className={styles.empty}>{t("schemaManager.empty")}</div>
         ) : (
           schemas.map((schema) => (
-            <button
+            <ManagerListItem
               key={schema.name}
-              type="button"
-              className={styles.listItem}
+              name={schema.name}
+              description={schema.description}
               onClick={() => editor.openEditor(schema)}
-            >
-              <span>{schema.name}</span>
-              {schema.description && (
-                <span className={styles.listItemId}>{schema.description}</span>
-              )}
-            </button>
+            />
           ))
         )}
         {error && <div className={styles.error}>{error}</div>}

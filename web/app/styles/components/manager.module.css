@@ -10,37 +10,6 @@
   overflow-y: auto;
 }
 
-.listItem {
-  composes: interactive hoverFill focusFill focusRing from "./interaction.module.css";
-  --control-hover-bg: var(--overlay-dark-40);
-  --control-focus-bg: var(--overlay-dark-40);
-  --control-focus-border: var(--color-info);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--spacing-sm);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  color: var(--panel-text);
-  font-family: inherit;
-  font-size: var(--text-xs);
-  text-align: left;
-  cursor: pointer;
-}
-
-.listItem > span {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.listItemId {
-  font-size: var(--text-xs);
-  opacity: var(--opacity-muted);
-}
-
 .empty {
   padding: var(--spacing-sm);
   color: var(--panel-text-muted);

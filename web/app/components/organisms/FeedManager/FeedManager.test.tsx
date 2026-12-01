@@ -115,7 +115,7 @@ describe("FeedManager", () => {
   test("lists Feeds", () => {
     open();
     expect(screen.getByText("Order Total")).toBeInTheDocument();
-    expect(screen.getByText("total")).toBeInTheDocument();
+    expect(screen.getByText("(total)")).toBeInTheDocument();
   });
 
   test("opens at the editor of a named Feed", () => {

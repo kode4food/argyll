@@ -2,14 +2,6 @@
   composes: list from "@/app/styles/components/manager.module.css";
 }
 
-.listItem {
-  composes: listItem from "@/app/styles/components/manager.module.css";
-}
-
-.listItemId {
-  composes: listItemId from "@/app/styles/components/manager.module.css";
-}
-
 .empty {
   composes: empty from "@/app/styles/components/manager.module.css";
 }

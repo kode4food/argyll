@@ -1,4 +1,5 @@
 import React from "react";
+import ManagerListItem from "@/app/components/molecules/ManagerListItem";
 import Modal from "@/app/components/molecules/Modal";
 import ValuePreview from "@/app/components/molecules/ValuePreview";
 import { useT } from "@/app/i18n";
@@ -107,16 +108,14 @@ const FeedManager: React.FC<FeedManagerProps> = ({
               </span>
             </div>
             {feeds.map((feed) => (
-              <button
+              <ManagerListItem
                 key={feed.id}
-                type="button"
-                className={`${styles.listItem} ${feedStyles.row}`}
+                name={feed.name}
+                id={feed.id}
+                description={feed.description}
+                className={feedStyles.row}
                 onClick={() => editor.openEditor(feed)}
               >
-                <span className={feedStyles.cell}>
-                  <span>{feed.name}</span>
-                  <span className={styles.listItemId}>{feed.id}</span>
-                </span>
                 {feed.id in watchedFeeds ? (
                   <ValuePreview
                     title={t("feedManager.currentValueLabel")}
@@ -125,7 +124,7 @@ const FeedManager: React.FC<FeedManagerProps> = ({
                 ) : (
                   <span />
                 )}
-              </button>
+              </ManagerListItem>
             ))}
           </div>
         )}
