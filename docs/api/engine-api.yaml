@@ -839,12 +839,12 @@ paths:
       - name: name
         in: path
         required: true
-        description: Percent-encoded Attribute name
+        description: Attribute name
         schema:
           type: string
-        example: "urn:acme:billing%2Fcount"
     get:
       summary: Get Schema
+      description: 'Example request: `GET /engine/schemas/urn:acme:billing%2Fcount`.'
       operationId: getSchema
       tags:
         - Schemas
@@ -2893,9 +2893,7 @@ components:
       properties:
         name:
           type: string
-          description: |
-            Attribute name, spelled exactly as Steps declare it. In a request
-            path, the name is percent-encoded.
+          description: Attribute name, spelled exactly as Steps declare it
           example: "urn:acme:billing/count"
         description:
           type: string

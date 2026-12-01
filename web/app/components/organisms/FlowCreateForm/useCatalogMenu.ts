@@ -2,7 +2,7 @@ import React from "react";
 import { useAnchoredList } from "@/app/hooks/useAnchoredList";
 import { useChatAction } from "@/app/hooks/useChatAction";
 import useDropdown from "@/app/hooks/useDropdown";
-import { IconAttributes, IconFeed, IconSpace } from "@/utils/iconRegistry";
+import { IconFeed, IconSchema, IconSpace } from "@/utils/iconRegistry";
 
 export type CatalogManager = "spaces" | "feeds" | "schemas";
 
@@ -14,7 +14,7 @@ interface CatalogTarget {
 export const CATALOG_ITEMS = [
   { value: "spaces", labelKey: "spaceManager.title", Icon: IconSpace },
   { value: "feeds", labelKey: "feedManager.title", Icon: IconFeed },
-  { value: "schemas", labelKey: "schemaManager.title", Icon: IconAttributes },
+  { value: "schemas", labelKey: "schemaManager.title", Icon: IconSchema },
 ] as const;
 
 export const useCatalogMenu = () => {

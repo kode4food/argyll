@@ -33,7 +33,7 @@ export interface ExecutionPlanOptions {
   signal?: AbortSignal;
 }
 
-// Attribute names may hold slashes, so each name travels percent-encoded
+// Escape the name so characters such as ? and # remain part of it
 const schemaPath = (name: string): string =>
   `/engine/schemas/${encodeURIComponent(name)}`;
 

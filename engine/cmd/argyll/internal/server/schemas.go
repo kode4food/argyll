@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 
@@ -27,7 +28,7 @@ func (s *Server) listSchemas(c *gin.Context) {
 }
 
 func (s *Server) getSchema(c *gin.Context) {
-	res, err := s.engine.GetSchema(api.Name(c.Param("name")))
+	res, err := s.engine.GetSchema(schemaName(c))
 	if err == nil {
 		c.JSON(http.StatusOK, res)
 		return
@@ -74,7 +75,7 @@ func (s *Server) updateSchema(c *gin.Context) {
 	if !ok {
 		return
 	}
-	name := api.Name(c.Param("name"))
+	name := schemaName(c)
 	if sch.Name != "" && sch.Name != name {
 		c.JSON(http.StatusBadRequest, api.ErrorResponse{
 			Error:  "Schema name in URL differs from name in body",
@@ -110,7 +111,7 @@ func (s *Server) updateSchema(c *gin.Context) {
 }
 
 func (s *Server) deleteSchema(c *gin.Context) {
-	err := s.engine.UnregisterSchema(api.Name(c.Param("name")))
+	err := s.engine.UnregisterSchema(schemaName(c))
 	if err == nil {
 		c.JSON(http.StatusOK, api.MessageResponse{
 			Message: "Schema unregistered",
@@ -132,4 +133,8 @@ func writeSchemaStatus(c *gin.Context, status int, err error) {
 		Error:  err.Error(),
 		Status: status,
 	})
+}
+
+func schemaName(c *gin.Context) api.Name {
+	return api.Name(strings.TrimPrefix(c.Param("name"), "/"))
 }

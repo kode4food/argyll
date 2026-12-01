@@ -23,7 +23,7 @@ func TestSchemaAPI(t *testing.T) {
 			})
 			return w.Code
 		}
-		path := "/engine/schemas/urn:acme:billing%2Fcount"
+		path := "/engine/schemas/urn:acme:billing/count"
 		integer := map[string]any{"schema": map[string]any{"type": "integer"}}
 		count := map[string]any{
 			"name":   "urn:acme:billing/count",
@@ -39,6 +39,8 @@ func TestSchemaAPI(t *testing.T) {
 		}
 		assert.Equal(t, http.StatusConflict, do(http.MethodPost, "/engine/schemas", clash))
 		assert.Equal(t, http.StatusOK, do(http.MethodPut, path, integer))
+		assert.Equal(t,
+			http.StatusOK, do(http.MethodGet, "/engine/schemas/urn:acme:billing%2Fcount", nil))
 
 		w := spaceRequest(t, spaceRequestArgs{
 			handler: router,
@@ -84,5 +86,12 @@ func TestSchemaAPI(t *testing.T) {
 		assert.Equal(t, http.StatusOK, do(http.MethodDelete, path, nil))
 		assert.Equal(t, http.StatusNotFound, do(http.MethodDelete, path, nil))
 		assert.Equal(t, http.StatusNotFound, do(http.MethodGet, path, nil))
+
+		special := map[string]any{
+			"name":   "/a+b/%2F/",
+			"schema": map[string]any{"type": "integer"},
+		}
+		assert.Equal(t, http.StatusCreated, do(http.MethodPost, "/engine/schemas", special))
+		assert.Equal(t, http.StatusOK, do(http.MethodGet, "/engine/schemas//a+b/%252F/", nil))
 	})
 }

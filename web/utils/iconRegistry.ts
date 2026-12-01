@@ -2,9 +2,7 @@ import {
   Activity,
   AlertCircle,
   AlertTriangle,
-  ArrowLeft,
   ArrowRightLeft,
-  ArrowRight,
   Ban,
   Bot,
   Boxes,
@@ -48,6 +46,9 @@ import {
   Search,
   SendHorizontal,
   Server,
+  Shapes,
+  SquareArrowRightEnter,
+  SquareArrowRightExit,
   Split,
   Square,
   Sun,
@@ -122,16 +123,17 @@ export const IconProgressFailed = XCircle;
 export const IconProgressSkipped = MinusCircle;
 export const IconCompensateFailed = AlertTriangle;
 
-export const IconAttributeRequired = ArrowRight;
+export const IconAttributeRequired = SquareArrowRightEnter;
 export const IconAttributeOptional = CircleHelp;
 export const IconAttributeConst = Lock;
 export const IconAttributeMeta = Tag;
 export const IconAttributeFeed = Rss;
-export const IconAttributeOutput = ArrowLeft;
+export const IconAttributeOutput = SquareArrowRightExit;
 export const IconAttributeMetric = Gauge;
 export const IconAttributeLabel = Tags;
 export const IconSpace = Boxes;
 export const IconFeed = Rss;
+export const IconSchema = Shapes;
 export const IconManage = Ellipsis;
 
 /* Step editor section headers */
