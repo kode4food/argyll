@@ -102,6 +102,7 @@ const (
 	maxTestTurns                      = 5
 	permanentReportWindow             = 2 * time.Second
 	reportPollInterval                = 10 * time.Millisecond
+	keptMessages                      = 4
 )
 
 // Run exercises a provider implementation through the shared worker's HTTP contract

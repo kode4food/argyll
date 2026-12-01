@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"golang.org/x/oauth2"
@@ -19,13 +20,23 @@ import (
 
 type (
 	// Config is what a worker offers: the MCP servers an Agent may use, the base URLs of the
-	// providers it reaches, the model prices behind the cost it reports, and how it lists models
+	// providers it reaches, the model prices behind the cost it reports, how it lists models, and
+	// how its chats run. A zero ChatMaxTokens takes its default
 	Config struct {
-		Auth         auth.Authenticator
-		Servers      map[string]MCPServer
-		Providers    map[api.ProviderID]string
-		Prices       map[ModelKey]Price
-		Capabilities map[ModelKey]Capabilities
+		Auth          auth.Authenticator
+		Servers       map[string]MCPServer
+		Providers     map[api.ProviderID]string
+		Prices        map[ModelKey]Price
+		Capabilities  map[ModelKey]Capabilities
+		Compaction    Compaction
+		ChatMaxTokens int
+	}
+
+	// Compaction sets when a chat condenses its older messages into a summary: once they pass
+	// Tokens, keeping the latest Keep messages verbatim. A zero field takes its default
+	Compaction struct {
+		Tokens int
+		Keep   int
 	}
 
 	// Defaults are the model prices and capabilities a worker bundles
@@ -76,7 +87,18 @@ type (
 	}
 )
 
+const (
+	defaultCompactTokens = 2000
+	defaultKeepMessages  = 4
+	defaultChatMaxTokens = 4096
+
+	// charsPerToken estimates tokens from message text, as an English token averages four
+	// characters
+	charsPerToken = 4
+)
+
 var (
+	ErrInvalidCount      = errors.New("setting takes a positive whole number")
 	ErrInvalidServerName = errors.New("invalid MCP server name")
 	ErrMissingServerURL  = errors.New("MCP server needs a url")
 	ErrMissingEnv        = errors.New("environment variable not set")
@@ -118,12 +140,22 @@ func LoadConfig(defaults Defaults) (*Config, error) {
 	if err != nil {
 		return nil, err
 	}
+	compaction, err := loadCompaction()
+	if err != nil {
+		return nil, err
+	}
+	chatMaxTokens, err := envCount("CHAT_MAX_TOKENS")
+	if err != nil {
+		return nil, err
+	}
 	return &Config{
-		Auth:         authn,
-		Servers:      servers,
-		Providers:    providers,
-		Prices:       prices,
-		Capabilities: caps,
+		Auth:          authn,
+		Servers:       servers,
+		Providers:     providers,
+		Prices:        prices,
+		Capabilities:  caps,
+		Compaction:    compaction,
+		ChatMaxTokens: chatMaxTokens,
 	}, nil
 }
 
@@ -165,6 +197,41 @@ func (p Price) ratesFor(input int64) Rates {
 		}
 	}
 	return rates
+}
+
+func (c Compaction) chars() int {
+	return cmp.Or(c.Tokens, defaultCompactTokens) * charsPerToken
+}
+
+func (c Compaction) keep() int {
+	return cmp.Or(c.Keep, defaultKeepMessages)
+}
+
+func loadCompaction() (Compaction, error) {
+	tokens, err := envCount("CHAT_COMPACT_TOKENS")
+	if err != nil {
+		return Compaction{}, err
+	}
+	keep, err := envCount("CHAT_KEEP_MESSAGES")
+	if err != nil {
+		return Compaction{}, err
+	}
+	return Compaction{
+		Tokens: tokens,
+		Keep:   keep,
+	}, nil
+}
+
+func envCount(name string) (int, error) {
+	value := os.Getenv(name)
+	if value == "" {
+		return 0, nil
+	}
+	n, err := strconv.Atoi(value)
+	if err != nil || n < 1 {
+		return 0, fmt.Errorf("%w: %s=%q", ErrInvalidCount, name, value)
+	}
+	return n, nil
 }
 
 // loadCapabilities excludes bundled entries for custom endpoints before applying local overrides

@@ -1,6 +1,7 @@
 package worker
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -20,10 +21,9 @@ const (
 	// ChatServer is the only MCP server offered to a chat
 	ChatServer = "argyll"
 
-	chatTimeout   = 2 * time.Minute
-	chatMaxTurns  = 20
-	chatMaxTokens = 4096
-	replyTool     = "reply"
+	chatTimeout  = 2 * time.Minute
+	chatMaxTurns = 20
+	replyTool    = "reply"
 )
 
 var (
@@ -105,7 +105,7 @@ func (w *Worker) converseChat(
 		Provider:  req.Provider,
 		Model:     req.Model,
 		MaxTurns:  chatMaxTurns,
-		MaxTokens: chatMaxTokens,
+		MaxTokens: cmp.Or(w.cfg.ChatMaxTokens, defaultChatMaxTokens),
 	}
 	box, err := openToolbox(ctx, cfg.MCP, servers)
 	if err != nil {
@@ -115,16 +115,27 @@ func (w *Worker) converseChat(
 
 	user, err := json.Marshal(struct {
 		View     *contract.ChatView     `json:"view,omitempty"`
+		Summary  string                 `json:"summary,omitempty"`
 		Messages []contract.ChatMessage `json:"messages"`
-	}{View: req.View, Messages: req.Messages})
+	}{
+		View:     req.View,
+		Summary:  req.Summary,
+		Messages: req.Messages,
+	})
 	if err != nil {
 		return contract.AgentChatReply{}, err
+	}
+	compaction := w.cfg.Compaction
+	summarized := summarizedCount(req.Messages, compaction)
+	prompt := string(user)
+	if summarized > 0 {
+		prompt += "\n\n" + fmt.Sprintf(strings.TrimSpace(handoffPrompt), compaction.keep())
 	}
 	conv, err := w.open(&Chat{
 		Config: cfg,
 		System: strings.TrimSpace(chatPrompt) + " " + strings.TrimSpace(chatStyle),
-		User:   string(user),
-		Tools:  append(box.specs, replySpec()),
+		User:   prompt,
+		Tools:  append(box.specs, replySpec(summarized > 0)),
 	})
 	if err != nil {
 		return contract.AgentChatReply{}, err
@@ -138,19 +149,23 @@ func (w *Worker) converseChat(
 				reply, err := chatToolReply(ctx, box, call)
 				return reply, contract.AgentChatReply{}, false, err
 			}
-			res, err := replyOf(call)
+			res, err := replyOf(call, summarized > 0)
 			if err != nil {
 				return "Error: " + err.Error(), contract.AgentChatReply{}, false, nil
+			}
+			if res.Summary != "" {
+				res.Summarized = summarized
 			}
 			return "", res, true, nil
 		},
 	})
 }
 
-func replyOf(call ToolCall) (contract.AgentChatReply, error) {
+func replyOf(call ToolCall, handoff bool) (contract.AgentChatReply, error) {
 	var args struct {
-		Action *contract.ChatAction `json:"action"`
-		Text   string               `json:"text"`
+		Action  *contract.ChatAction `json:"action"`
+		Text    string               `json:"text"`
+		Handoff json.RawMessage      `json:"handoff"`
 	}
 	if err := json.Unmarshal(call.Args, &args); err != nil {
 		return contract.AgentChatReply{}, fmt.Errorf("%w: %w", ErrReplyArgsInvalid, err)
@@ -161,6 +176,10 @@ func replyOf(call ToolCall) (contract.AgentChatReply, error) {
 	res := contract.AgentChatReply{
 		Action: args.Action,
 		Reply:  args.Text,
+	}
+	// A reply that skips the handoff still stands, and the next message compacts instead
+	if handoff {
+		res.Summary = handoffText(args.Handoff)
 	}
 	if args.Action == nil {
 		return res, nil
@@ -180,20 +199,46 @@ func chatToolReply(ctx context.Context, box *toolbox, call ToolCall) (string, er
 	return box.call(ctx, call.Name, args)
 }
 
-func replySpec() ToolSpec {
+func replySpec(handoff bool) ToolSpec {
+	props := map[string]any{
+		"text":   map[string]any{"type": "string"},
+		"action": actionSchema(),
+	}
+	if handoff {
+		props["handoff"] = map[string]any{"type": "string"}
+	}
 	return ToolSpec{
 		Name:        replyTool,
 		Description: "Send your answer to the user and end the turn",
 		Schema: map[string]any{
-			"type": "object",
-			"properties": map[string]any{
-				"text":   map[string]any{"type": "string"},
-				"action": actionSchema(),
-			},
+			"type":                 "object",
+			"properties":           props,
 			"required":             []any{"text"},
 			"additionalProperties": false,
 		},
 	}
+}
+
+func handoffText(raw json.RawMessage) string {
+	var text string
+	if json.Unmarshal(raw, &text) != nil {
+		return ""
+	}
+	return strings.TrimSpace(text)
+}
+
+// summarizedCount is how many leading messages a handoff replaces. Only messages older than the
+// verbatim ones count, at their size as sent, so long recent messages trigger it once
+func summarizedCount(msgs []contract.ChatMessage, c Compaction) int {
+	if len(msgs) <= c.keep() {
+		return 0
+	}
+	older := msgs[:len(msgs)-c.keep()]
+	data, err := json.Marshal(older)
+	if err != nil || len(data) <= c.chars() {
+		return 0
+	}
+	return len(older)
 }
 
 func actionSchema() map[string]any {

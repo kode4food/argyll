@@ -189,6 +189,7 @@ export type ChatRole = "user" | "assistant";
 export interface ChatMessage {
   role: ChatRole;
   content: string;
+  action?: ChatAction;
 }
 
 // What the web UI shows while the user chats
@@ -203,6 +204,7 @@ export interface ChatView {
 export interface AgentChatRequest {
   provider: string;
   model: string;
+  summary?: string;
   messages: ChatMessage[];
   view?: ChatView;
 }
@@ -219,6 +221,8 @@ export type ChatActionType = ChatAction["type"];
 
 export interface AgentChatReply {
   reply: string;
+  summary?: string;
+  summarized?: number;
   action?: ChatAction;
   usage: Record<string, number>;
 }

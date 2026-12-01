@@ -3,8 +3,12 @@ package workertest
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -54,6 +58,7 @@ func (s *suite) testChat(t *testing.T) {
 		assert.Contains(t, tools, `"argyll__lookup"`)
 		assert.Contains(t, tools, `"reply"`)
 		assert.NotContains(t, tools, `"crm__lookup"`)
+		assert.NotContains(t, tools, `"handoff"`)
 		assert.Contains(t, mustJSON(t, first), "how many seats")
 		assert.Contains(t, mustJSON(t, first), `\"space_id\":\"sales\"`)
 		assert.Contains(t, mustJSON(t, s.h.System(first)), "Be brief")
@@ -190,6 +195,124 @@ func (s *suite) testChat(t *testing.T) {
 		}
 	})
 
+	t.Run("compacts a long conversation", func(t *testing.T) {
+		replies := []string{
+			`{"text": "done"}`,
+			`{"text": "done", "handoff": "  "}`,
+			`{"text": "done", "handoff": "acme wants 40 seats"}`,
+			`{"text": "done", "handoff": "unrequested"}`,
+			`{"text": "done", "handoff": "tuned"}`,
+			`{"text": "done", "handoff": {"note": "an object"}}`,
+			`{"text": "done", "handoff": "goals chosen"}`,
+		}
+		model := &fakeModel{}
+		for i, args := range replies {
+			model.responses = append(model.responses, s.reply(ToolCall{
+				ID:        "t" + strconv.Itoa(i),
+				Name:      "reply",
+				Arguments: args,
+			}))
+		}
+		modelSrv := httptest.NewServer(model)
+		defer modelSrv.Close()
+		crm := crmServer(t)
+		defer crm.Close()
+		cfg := s.config(modelSrv.URL)
+		cfg.Servers = s.chatServers(crm.URL)
+		post := func(req *contract.AgentChatRequest) contract.AgentChatReply {
+			resp, body := s.postChat(t, cfg, req)
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+			var res contract.AgentChatReply
+			assert.NoError(t, json.Unmarshal(body, &res))
+			return res
+		}
+
+		long := strings.Repeat("seats ", 900)
+		started := &contract.ChatAction{
+			Type:   contract.ChatActionOpenFlow,
+			FlowID: "flow-9",
+		}
+		req := s.chatRequest()
+		req.Summary = "acme is a customer"
+		longMessages := []contract.ChatMessage{
+			{Role: contract.ChatRoleUser, Content: long},
+			{Role: contract.ChatRoleAssistant, Content: long, Action: started},
+			{Role: contract.ChatRoleUser, Content: long},
+			{Role: contract.ChatRoleAssistant, Content: long},
+			{Role: contract.ChatRoleUser, Content: long},
+			{Role: contract.ChatRoleAssistant, Content: long},
+			{Role: contract.ChatRoleUser, Content: "how many seats?"},
+		}
+		req.Messages = longMessages
+
+		// A reply that skips or blanks the handoff stands and keeps the conversation whole
+		for range 2 {
+			res := post(req)
+			assert.Equal(t, "done", res.Reply)
+			assert.Empty(t, res.Summary)
+			assert.Zero(t, res.Summarized)
+		}
+
+		res := post(req)
+		assert.Equal(t, "acme wants 40 seats", res.Summary)
+		assert.Equal(t, 3, res.Summarized)
+		first := model.request(0)
+		schema := handoffSchema(s.h.Tools(first))
+		if assert.NotNil(t, schema) {
+			assert.NotContains(t, schema["required"], "handoff")
+		}
+		assert.Contains(t, mustJSON(t, first), "acme is a customer")
+		assert.Contains(t, mustJSON(t, first), "flow-9")
+
+		// Long messages among the verbatim ones leave the conversation whole
+		req.Messages = req.Messages[len(req.Messages)-keptMessages-1:]
+		res = post(req)
+		assert.Empty(t, res.Summary)
+		assert.NotContains(t, mustJSON(t, s.h.Tools(model.request(3))), `"handoff"`)
+
+		// Tuned settings compact short conversations, keeping fewer messages verbatim
+		cfg.Compaction = worker.Compaction{
+			Tokens: 1,
+			Keep:   2,
+		}
+		cfg.ChatMaxTokens = 1234
+		req.Messages = s.chatRequest().Messages
+		res = post(req)
+		assert.Equal(t, "tuned", res.Summary)
+		assert.Equal(t, 1, res.Summarized)
+		assert.Contains(t, mustJSON(t, model.request(4)), "before the last 2 messages")
+		assert.Contains(t, mustJSON(t, model.request(4)), "1234")
+
+		// A handoff of any other kind than text leaves the reply whole
+		cfg.Compaction = worker.Compaction{}
+		req.Messages = longMessages
+		res = post(req)
+		assert.Equal(t, "done", res.Reply)
+		assert.Empty(t, res.Summary)
+
+		// Actions count toward the size, as the model receives them
+		goals := &api.Goals{}
+		for i := range 1000 {
+			goals.Steps = append(goals.Steps, api.StepID("step-"+strconv.Itoa(i)))
+		}
+		selected := &contract.ChatAction{
+			Type:  contract.ChatActionSelectGoals,
+			Goals: goals,
+		}
+		req.Messages = []contract.ChatMessage{
+			{Role: contract.ChatRoleUser, Content: "pick every goal"},
+			{Role: contract.ChatRoleAssistant, Content: "Selected", Action: selected},
+			{Role: contract.ChatRoleUser, Content: "a"},
+			{Role: contract.ChatRoleAssistant, Content: "b"},
+			{Role: contract.ChatRoleUser, Content: "c"},
+			{Role: contract.ChatRoleAssistant, Content: "d"},
+			{Role: contract.ChatRoleUser, Content: "e"},
+		}
+		res = post(req)
+		assert.Equal(t, "goals chosen", res.Summary)
+		assert.Equal(t, 3, res.Summarized)
+	})
+
 	t.Run("provider failure is a problem", func(t *testing.T) {
 		model := &fakeModel{status: http.StatusUnauthorized}
 		modelSrv := httptest.NewServer(model)
@@ -256,4 +379,25 @@ func (s *suite) postChatAs(
 	var buf bytes.Buffer
 	_, _ = buf.ReadFrom(resp.Body)
 	return resp, buf.Bytes()
+}
+
+// handoffSchema finds the tool schema whose properties include handoff, in whichever shape the
+// provider's request nests its tools
+func handoffSchema(v any) map[string]any {
+	var items []any
+	switch v := v.(type) {
+	case map[string]any:
+		if props, ok := v["properties"].(map[string]any); ok && props["handoff"] != nil {
+			return v
+		}
+		items = slices.Collect(maps.Values(v))
+	case []any:
+		items = v
+	}
+	for _, item := range items {
+		if res := handoffSchema(item); res != nil {
+			return res
+		}
+	}
+	return nil
 }

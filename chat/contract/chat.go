@@ -9,11 +9,13 @@ import (
 )
 
 type (
-	// AgentChatRequest asks an agent to answer the latest message of a conversation
+	// AgentChatRequest asks an agent to answer the latest message of a conversation. Summary
+	// condenses the conversation that comes before Messages
 	AgentChatRequest struct {
 		View     *ChatView      `json:"view,omitempty"`
 		Provider api.ProviderID `json:"provider"`
 		Model    api.ModelID    `json:"model"`
+		Summary  string         `json:"summary,omitempty"`
 		Messages []ChatMessage  `json:"messages"`
 	}
 
@@ -26,11 +28,14 @@ type (
 		Locale  string       `json:"locale,omitempty"`
 	}
 
-	// AgentChatReply carries an agent's answer and the usage it took
+	// AgentChatReply carries an agent's answer and the usage it took. A Summary replaces the
+	// request's Summary and its first Summarized messages
 	AgentChatReply struct {
-		Action *ChatAction `json:"action,omitempty"`
-		Reply  string      `json:"reply"`
-		Usage  api.Usage   `json:"usage"`
+		Action     *ChatAction `json:"action,omitempty"`
+		Reply      string      `json:"reply"`
+		Summary    string      `json:"summary,omitempty"`
+		Summarized int         `json:"summarized,omitempty"`
+		Usage      api.Usage   `json:"usage"`
 	}
 
 	// ChatAction takes the web UI to a view or editor
@@ -46,10 +51,12 @@ type (
 	// ChatActionType names where a ChatAction takes the web UI
 	ChatActionType string
 
-	// ChatMessage is one message of a conversation
+	// ChatMessage is one message of a conversation. An assistant message keeps the Action its reply
+	// took, so later turns see the IDs it named
 	ChatMessage struct {
-		Role    ChatRole `json:"role"`
-		Content string   `json:"content"`
+		Action  *ChatAction `json:"action,omitempty"`
+		Role    ChatRole    `json:"role"`
+		Content string      `json:"content"`
 	}
 
 	// ChatRole identifies who wrote a chat message

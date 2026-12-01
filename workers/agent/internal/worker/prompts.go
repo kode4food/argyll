@@ -12,6 +12,9 @@ var (
 	//go:embed prompts/chat-nudge.md
 	replyNudge string
 
+	//go:embed prompts/chat-handoff.md
+	handoffPrompt string
+
 	//go:embed prompts/step.md
 	finishPrompt string
 

@@ -19,6 +19,8 @@ describe("chatStore", () => {
       isOpen: false,
       isPending: false,
       messages: [],
+      summary: null,
+      summarized: 0,
       error: null,
       action: null,
     });
@@ -93,6 +95,80 @@ describe("chatStore", () => {
     expect(useChatStore.getState().action).toBeNull();
     await sent;
     expect(useChatStore.getState().action).toBeNull();
+  });
+
+  test("send carries the summary and the messages after it", async () => {
+    const action = { type: "open_flow", flow_id: "f1" } as const;
+    const user = (content: string) => ({ role: "user", content }) as const;
+    const said = (content: string) => ({ role: "assistant", content }) as const;
+    useChatStore.setState({
+      provider: "anthropic",
+      model: "claude",
+      messages: [user("a"), said("b"), user("c"), said("d")],
+    });
+    chatWithAgent
+      .mockResolvedValueOnce({
+        reply: "e",
+        action,
+        summary: "s1",
+        summarized: 1,
+        usage: {},
+      })
+      .mockResolvedValueOnce({
+        reply: "g",
+        summary: "s2",
+        summarized: 2,
+        usage: {},
+      })
+      .mockResolvedValueOnce({ reply: "x", summarized: 2, usage: {} })
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ reply: "k", usage: {} });
+
+    await useChatStore.getState().send("f");
+    await useChatStore.getState().send("h");
+    expect(chatWithAgent).toHaveBeenLastCalledWith({
+      provider: "anthropic",
+      model: "claude",
+      summary: "s1",
+      messages: [
+        said("b"),
+        user("c"),
+        said("d"),
+        user("f"),
+        { ...said("e"), action },
+        user("h"),
+      ],
+    });
+
+    // A count alone keeps the cut where it stands
+    await useChatStore.getState().send("i");
+    expect(useChatStore.getState()).toMatchObject({
+      summary: "s2",
+      summarized: 3,
+    });
+
+    await useChatStore.getState().send("j");
+    expect(useChatStore.getState()).toMatchObject({
+      summary: "s2",
+      summarized: 3,
+      error: "offline",
+    });
+    await useChatStore.getState().send("j");
+    expect(chatWithAgent).toHaveBeenLastCalledWith({
+      provider: "anthropic",
+      model: "claude",
+      summary: "s2",
+      messages: [
+        said("d"),
+        user("f"),
+        { ...said("e"), action },
+        user("h"),
+        said("g"),
+        user("i"),
+        said("x"),
+        user("j"),
+      ],
+    });
   });
 
   test("send failure restores the conversation", async () => {

@@ -113,9 +113,12 @@ components:
         model:
           type: string
           minLength: 1
+        summary:
+          type: string
+          description: Condenses the conversation before `messages`
         messages:
           type: array
-          description: The conversation, ending with a user message
+          description: The messages after `summary`, ending with a user message
           minItems: 1
           items:
             type: object
@@ -127,6 +130,8 @@ components:
               content:
                 type: string
                 minLength: 1
+              action:
+                $ref: "#/components/schemas/ChatAction"
         view:
           type: object
           description: What the web UI shows while the user chats
@@ -156,6 +161,14 @@ components:
         reply:
           type: string
           description: Markdown text
+        summary:
+          type: string
+          description: |
+            Condenses a long conversation. Send it as the next `summary`, in
+            place of this request's `summary` and first `summarized` messages
+        summarized:
+          type: integer
+          description: How many leading request messages `summary` replaces
         action:
           $ref: "#/components/schemas/ChatAction"
         usage:

@@ -1,0 +1,1 @@
+This conversation is long. Write your answer in `text` first. Then also pass `reply` a brief `handoff`: a condensed record of the conversation before the last %d messages, folding in any `summary`, which a later turn receives in their place. Keep the IDs, names, values, decisions, and open questions a later turn needs exactly as written.

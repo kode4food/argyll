@@ -102,6 +102,38 @@ func TestLoadConfig(t *testing.T) {
 		}
 	})
 
+	t.Run("reads chat settings", func(t *testing.T) {
+		t.Setenv("CHAT_COMPACT_TOKENS", "500")
+		t.Setenv("CHAT_KEEP_MESSAGES", "6")
+		t.Setenv("CHAT_MAX_TOKENS", "16000")
+		cfg, err := worker.LoadConfig(worker.Defaults{Prices: `{}`})
+		if assert.NoError(t, err) {
+			assert.Equal(t, worker.Compaction{
+				Tokens: 500,
+				Keep:   6,
+			}, cfg.Compaction)
+			assert.Equal(t, 16000, cfg.ChatMaxTokens)
+		}
+	})
+
+	t.Run("rejects invalid chat settings", func(t *testing.T) {
+		for _, tc := range []struct {
+			name  string
+			value string
+		}{
+			{name: "CHAT_COMPACT_TOKENS", value: "lots"},
+			{name: "CHAT_COMPACT_TOKENS", value: "0"},
+			{name: "CHAT_KEEP_MESSAGES", value: "-2"},
+			{name: "CHAT_MAX_TOKENS", value: "many"},
+		} {
+			t.Run(tc.name+"="+tc.value, func(t *testing.T) {
+				t.Setenv(tc.name, tc.value)
+				_, err := worker.LoadConfig(worker.Defaults{Prices: `{}`})
+				assert.ErrorIs(t, err, worker.ErrInvalidCount)
+			})
+		}
+	})
+
 	t.Run("rejects invalid configuration", func(t *testing.T) {
 		for _, tc := range []struct {
 			name      string

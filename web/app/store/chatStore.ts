@@ -13,6 +13,8 @@ interface ChatState {
   isOpen: boolean;
   isPending: boolean;
   messages: ChatMessage[];
+  summary: string | null;
+  summarized: number;
   error: string | null;
   action: ChatAction | null;
   setProvider: (provider: string) => void;
@@ -31,6 +33,8 @@ const useChatStore = create<ChatState>()(
         isOpen: false,
         isPending: false,
         messages: [],
+        summary: null,
+        summarized: 0,
         error: null,
         action: null,
         setProvider: (provider) =>
@@ -44,7 +48,7 @@ const useChatStore = create<ChatState>()(
         toggleOpen: () =>
           set((state) => ({ isOpen: !state.isOpen }), false, "chat/toggle"),
         send: async (content, view) => {
-          const { provider, model, messages } = get();
+          const { provider, model, messages, summary, summarized } = get();
           const sent: ChatMessage[] = [...messages, { role: "user", content }];
           set(
             { messages: sent, isPending: true, error: null, action: null },
@@ -52,17 +56,31 @@ const useChatStore = create<ChatState>()(
             "chat/send"
           );
           try {
-            const { reply, action } = await api.chatWithAgent({
+            const res = await api.chatWithAgent({
               provider,
               model,
-              messages: sent,
+              summary: summary ?? undefined,
+              messages: sent.slice(summarized),
               view,
             });
+            const reply: ChatMessage = {
+              role: "assistant",
+              content: res.reply,
+              action: res.action,
+            };
+            const compaction =
+              res.summary && res.summarized
+                ? {
+                    summary: res.summary,
+                    summarized: summarized + res.summarized,
+                  }
+                : { summary, summarized };
             set(
               {
-                messages: [...sent, { role: "assistant", content: reply }],
+                messages: [...sent, reply],
+                ...compaction,
                 isPending: false,
-                action: action ?? null,
+                action: res.action ?? null,
               },
               false,
               "chat/reply"
