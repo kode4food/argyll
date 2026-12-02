@@ -1,7 +1,6 @@
 package api
 
 import (
-	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -55,7 +54,7 @@ type (
 )
 
 var (
-	ErrRequiredInputs = errors.New("required inputs not provided")
+	ErrRequiredInputs = NewProblemError(ProblemInvalid, "required inputs not provided")
 )
 
 // ValidateInputs checks that all required inputs are provided

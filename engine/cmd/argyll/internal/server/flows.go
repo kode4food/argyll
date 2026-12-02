@@ -9,7 +9,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/kode4food/argyll/engine/internal/engine"
 	"github.com/kode4food/argyll/engine/pkg/api"
 	"github.com/kode4food/argyll/engine/pkg/flow"
 )
@@ -21,9 +20,11 @@ const (
 	MaxQueryLimit    = 1000
 )
 
-const errLimitTooHigh = "Limit must be between 0 and %d"
-
 var (
+	ErrInvalidLimit        = errors.New("limit out of range")
+	ErrInvalidIDPrefix     = errors.New("invalid ID prefix")
+	ErrInvalidTags         = errors.New("invalid tags")
+	ErrInvalidStatuses     = errors.New("invalid statuses")
 	ErrQueryFlows          = errors.New("failed to query flows")
 	ErrGetFlow             = errors.New("failed to get flow")
 	ErrGetFlowStatus       = errors.New("failed to get flow status")
@@ -35,18 +36,12 @@ var (
 func (s *Server) queryFlows(c *gin.Context) {
 	var req api.QueryFlowsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  fmt.Sprintf("%s: %v", ErrInvalidJSON, err),
-			Status: http.StatusBadRequest,
-		})
+		writeProblem(c, api.ProblemInvalid, fmt.Errorf("%w: %w", ErrInvalidJSON, err))
 		return
 	}
 
 	if req.IDPrefix != "" && api.InvalidIDChars.MatchString(req.IDPrefix) {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  "Invalid ID prefix",
-			Status: http.StatusBadRequest,
-		})
+		writeProblem(c, api.ProblemInvalid, ErrInvalidIDPrefix)
 		return
 	}
 
@@ -55,18 +50,12 @@ func (s *Server) queryFlows(c *gin.Context) {
 	}
 
 	if slices.Contains(req.Tags, "") {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  "Invalid tags",
-			Status: http.StatusBadRequest,
-		})
+		writeProblem(c, api.ProblemInvalid, ErrInvalidTags)
 		return
 	}
 
 	if !validFlowStatuses(req.Statuses) {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  "Invalid statuses",
-			Status: http.StatusBadRequest,
-		})
+		writeProblem(c, api.ProblemInvalid, ErrInvalidStatuses)
 		return
 	}
 
@@ -90,29 +79,14 @@ func validQueryLimit(c *gin.Context, limit int) bool {
 	if limit >= 0 && limit <= MaxQueryLimit {
 		return true
 	}
-	c.JSON(http.StatusBadRequest, api.ErrorResponse{
-		Error:  fmt.Sprintf(errLimitTooHigh, MaxQueryLimit),
-		Status: http.StatusBadRequest,
-	})
+	writeProblem(c, api.ProblemInvalid,
+		fmt.Errorf("%w: must be between 0 and %d", ErrInvalidLimit, MaxQueryLimit),
+	)
 	return false
 }
 
 func writeFlowPage(c *gin.Context, resp *api.QueryFlowsResponse, err error) {
-	if errors.Is(err, engine.ErrInvalidFlowCursor) {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusBadRequest,
-		})
-		return
-	}
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, api.ErrorResponse{
-			Error:  fmt.Sprintf("%s: %v", ErrQueryFlows, err),
-			Status: http.StatusInternalServerError,
-		})
-		return
-	}
-	c.JSON(http.StatusOK, resp)
+	writeValue(c, ErrQueryFlows, resp, err)
 }
 
 func (s *Server) startFlow(c *gin.Context) {
@@ -122,10 +96,7 @@ func (s *Server) startFlow(c *gin.Context) {
 	}
 
 	if err := req.Validate(); err != nil {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusBadRequest,
-		})
+		writeProblem(c, api.ProblemInvalid, err)
 		return
 	}
 
@@ -141,53 +112,24 @@ func (s *Server) startFlow(c *gin.Context) {
 		apps = append(apps, flow.WithTags(req.Tags))
 	}
 	err := s.engine.StartPlan(req.ID, pl, apps...)
-	if err == nil {
-		c.JSON(http.StatusCreated, api.FlowStartedResponse{
-			FlowID: req.ID,
-		})
-		return
-	}
-
 	if errors.Is(err, api.ErrFlowExists) {
-		c.JSON(http.StatusConflict, api.ErrorResponse{
-			Error:  fmt.Sprintf("%s: %s", err.Error(), req.ID),
-			Status: http.StatusConflict,
-		})
+		err = fmt.Errorf("%w: %s", err, req.ID)
+	}
+	if writeError(c, writeErrorArgs{
+		sentinel: ErrStartFlow,
+		err:      err,
+	}) {
 		return
 	}
-	if errors.Is(err, api.ErrRequiredInputs) {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusBadRequest,
-		})
-		return
-	}
-	c.JSON(http.StatusInternalServerError, api.ErrorResponse{
-		Error:  fmt.Sprintf("%s: %v", ErrStartFlow, err),
-		Status: http.StatusInternalServerError,
+	c.JSON(http.StatusCreated, api.FlowStartedResponse{
+		FlowID: req.ID,
 	})
 }
 
 func (s *Server) getFlow(c *gin.Context) {
 	id := sanitizedParam[api.FlowID](c, "flow_id")
-
 	fl, err := s.engine.GetFlowState(id)
-	if err == nil {
-		c.JSON(http.StatusOK, fl)
-		return
-	}
-
-	if errors.Is(err, api.ErrFlowNotFound) {
-		c.JSON(http.StatusNotFound, api.ErrorResponse{
-			Error:  fmt.Sprintf("%s: %s", err.Error(), id),
-			Status: http.StatusNotFound,
-		})
-		return
-	}
-	c.JSON(http.StatusInternalServerError, api.ErrorResponse{
-		Error:  fmt.Sprintf("%s: %v", ErrGetFlow, err),
-		Status: http.StatusInternalServerError,
-	})
+	writeValue(c, ErrGetFlow, fl, flowError(err, id))
 }
 
 func (s *Server) getFlowEvents(c *gin.Context) {
@@ -200,10 +142,7 @@ func (s *Server) getFlowEvents(c *gin.Context) {
 		return
 	}
 	if len(evs) == 0 {
-		c.JSON(http.StatusNotFound, api.ErrorResponse{
-			Error:  fmt.Sprintf("%s: %s", api.ErrFlowNotFound, id),
-			Status: http.StatusNotFound,
-		})
+		writeProblem(c, api.ProblemNotFound, fmt.Errorf("%w: %s", api.ErrFlowNotFound, id))
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{
@@ -214,50 +153,27 @@ func (s *Server) getFlowEvents(c *gin.Context) {
 
 func (s *Server) getFlowStatus(c *gin.Context) {
 	id := sanitizedParam[api.FlowID](c, "flow_id")
-
 	status, err := s.engine.GetFlowStatus(id)
-	if err == nil {
-		c.JSON(http.StatusOK, api.FlowStatusResponse{
-			ID:     id,
-			Status: status,
-		})
-		return
-	}
-
-	if errors.Is(err, api.ErrFlowNotFound) {
-		c.JSON(http.StatusNotFound, api.ErrorResponse{
-			Error:  fmt.Sprintf("%s: %s", err.Error(), id),
-			Status: http.StatusNotFound,
-		})
-		return
-	}
-	c.JSON(http.StatusInternalServerError, api.ErrorResponse{
-		Error:  fmt.Sprintf("%s: %v", ErrGetFlowStatus, err),
-		Status: http.StatusInternalServerError,
-	})
+	writeValue(c, ErrGetFlowStatus, api.FlowStatusResponse{
+		ID:     id,
+		Status: status,
+	}, flowError(err, id))
 }
 
 func (s *Server) createPlan(
 	c *gin.Context, req api.ExecutionPlanRequest, planner planner,
 ) *api.ExecutionPlan {
 	pl, err := planner(req)
-	if err == nil {
-		return pl
+	if errors.Is(err, api.ErrGoalNotFound) || errors.Is(err, api.ErrSpaceNotFound) {
+		err = fmt.Errorf("%w: %v", err, req.Goals)
 	}
-
-	if errors.Is(err, api.ErrGoalNotFound) ||
-		errors.Is(err, api.ErrSpaceNotFound) {
-		c.JSON(http.StatusNotFound, api.ErrorResponse{
-			Error:  fmt.Sprintf("%s: %v", err.Error(), req.Goals),
-			Status: http.StatusNotFound,
-		})
+	if writeError(c, writeErrorArgs{
+		sentinel: ErrCreateExecutionPlan,
+		err:      err,
+	}) {
 		return nil
 	}
-	c.JSON(http.StatusInternalServerError, api.ErrorResponse{
-		Error:  fmt.Sprintf("%s: %v", ErrCreateExecutionPlan, err),
-		Status: http.StatusInternalServerError,
-	})
-	return nil
+	return pl
 }
 
 func (s *Server) handlePlanPreview(c *gin.Context) {
@@ -267,10 +183,7 @@ func (s *Server) handlePlanPreview(c *gin.Context) {
 	}
 
 	if !req.Goals.Valid() {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  "Every goal set requires at least one goal step ID",
-			Status: http.StatusBadRequest,
-		})
+		writeProblem(c, api.ProblemInvalid, api.ErrGoalsRequired)
 		return
 	}
 
@@ -292,4 +205,11 @@ func validFlowStatuses(statuses []api.FlowStatus) bool {
 		}
 	}
 	return true
+}
+
+func flowError(err error, id api.FlowID) error {
+	if errors.Is(err, api.ErrFlowNotFound) {
+		return fmt.Errorf("%w: %s", err, id)
+	}
+	return err
 }

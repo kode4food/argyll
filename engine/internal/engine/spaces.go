@@ -1,7 +1,6 @@
 package engine
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 
@@ -11,8 +10,8 @@ import (
 )
 
 var (
-	ErrSpaceInUse        = errors.New("space in use")
-	ErrSpaceGoalExcluded = errors.New("goal not in space")
+	ErrSpaceInUse        = api.NewProblemError(api.ProblemInUse, "space in use")
+	ErrSpaceGoalExcluded = api.NewProblemError(api.ProblemInUse, "goal not in space")
 )
 
 // RegisterSpace persists a new planning space

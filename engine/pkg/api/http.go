@@ -13,17 +13,38 @@ import (
 	"strings"
 )
 
-// ProblemDetails describes an RFC 9457 problem details response body
-type ProblemDetails struct {
-	Type     string `json:"type,omitempty"`
-	Title    string `json:"title,omitempty"`
-	Detail   string `json:"detail,omitempty"`
-	Instance string `json:"instance,omitempty"`
-	Status   int    `json:"status,omitempty"`
-}
+type (
+	// ProblemDetails describes an RFC 9457 problem details response body
+	ProblemDetails struct {
+		Type     ProblemType   `json:"type,omitempty"`
+		Title    string        `json:"title,omitempty"`
+		Detail   string        `json:"detail,omitempty"`
+		Instance string        `json:"instance,omitempty"`
+		Errors   ProblemErrors `json:"errors,omitempty"`
+		Status   int           `json:"status,omitempty"`
+	}
 
-// CallbackAction names the step action whose outcome a callback reports
-type CallbackAction string
+	// ProblemErrors lists the values a problem rejects. As an error, it carries them to the problem
+	// details response
+	ProblemErrors []ProblemError
+
+	// ProblemError locates one rejected value with a JSON Pointer
+	ProblemError struct {
+		Detail  string `json:"detail"`
+		Pointer string `json:"pointer,omitempty"`
+	}
+
+	// ProblemType identifies the kind of problem a problem details response reports
+	ProblemType string
+
+	// CallbackAction names the step action whose outcome a callback reports
+	CallbackAction string
+
+	problemKind struct {
+		title  string
+		status int
+	}
+)
 
 const (
 	// ActionInvoke reports the outcome of a step invocation
@@ -63,6 +84,19 @@ const (
 	ProblemJSONContentType = "application/problem+json"
 )
 
+// Problem types of the engine API's problem details responses
+const (
+	ProblemNotFound      ProblemType = "urn:argyll:problem:not-found"
+	ProblemExists        ProblemType = "urn:argyll:problem:already-exists"
+	ProblemInvalid       ProblemType = "urn:argyll:problem:invalid-request"
+	ProblemInUse         ProblemType = "urn:argyll:problem:in-use"
+	ProblemUnauthorized  ProblemType = "urn:argyll:problem:unauthorized"
+	ProblemForbidden     ProblemType = "urn:argyll:problem:forbidden"
+	ProblemTooLarge      ProblemType = "urn:argyll:problem:too-large"
+	ProblemUnavailable   ProblemType = "urn:argyll:problem:unavailable"
+	ProblemInternalError ProblemType = "urn:argyll:problem:internal-error"
+)
+
 const (
 	maxProblemBody = 4 * 1024 // 4 KB
 
@@ -74,6 +108,18 @@ var (
 	ErrCrossOriginRedirect = errors.New("redirect to another origin refused")
 	ErrTooManyRedirects    = errors.New("too many redirects")
 )
+
+var problemKinds = map[ProblemType]problemKind{
+	ProblemNotFound:      {title: "Not found", status: http.StatusNotFound},
+	ProblemExists:        {title: "Already exists", status: http.StatusConflict},
+	ProblemInvalid:       {title: "Invalid request", status: http.StatusBadRequest},
+	ProblemInUse:         {title: "In use", status: http.StatusConflict},
+	ProblemUnauthorized:  {title: "Unauthorized", status: http.StatusUnauthorized},
+	ProblemForbidden:     {title: "Forbidden", status: http.StatusForbidden},
+	ProblemTooLarge:      {title: "Too large", status: http.StatusRequestEntityTooLarge},
+	ProblemUnavailable:   {title: "Unavailable", status: http.StatusServiceUnavailable},
+	ProblemInternalError: {title: "Internal error", status: http.StatusInternalServerError},
+}
 
 // CallbackPath builds the secret-bearing path for an async Step callback
 func CallbackPath(fs FlowStep, tkn Token, action CallbackAction, secret string) string {
@@ -121,6 +167,29 @@ func NewProblem(status int, detail string) *ProblemDetails {
 		Status: status,
 		Detail: detail,
 	}
+}
+
+// NewTypedProblem creates a problem details response of one of the engine API's problem types.
+// ProblemErrors in the error's chain become the response's errors
+func NewTypedProblem(typ ProblemType, err error) *ProblemDetails {
+	kind := problemKinds[typ]
+	p := &ProblemDetails{
+		Type:   typ,
+		Title:  kind.title,
+		Status: kind.status,
+		Detail: err.Error(),
+	}
+	if errs, ok := errors.AsType[ProblemErrors](err); ok {
+		p.Errors = errs
+	}
+	return p
+}
+
+// WriteProblem writes a problem details response with its status
+func WriteProblem(w http.ResponseWriter, p *ProblemDetails) {
+	w.Header().Set("Content-Type", ProblemJSONContentType)
+	w.WriteHeader(p.Status)
+	_ = json.NewEncoder(w).Encode(p)
 }
 
 // ReadHTTPProblem preserves a bounded response body and its actual HTTP status
@@ -194,6 +263,15 @@ func (p *ProblemDetails) Error() string {
 		return p.Title
 	}
 	return http.StatusText(p.Status)
+}
+
+// Error joins the details of the rejected values
+func (p ProblemErrors) Error() string {
+	res := make([]string, len(p))
+	for i, pe := range p {
+		res[i] = pe.Detail
+	}
+	return strings.Join(res, ". ")
 }
 
 func setMetaHeader(header http.Header, name string, meta Metadata, key string) {

@@ -91,8 +91,8 @@ github.com/gorilla/websocket v1.5.3 h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aN
 github.com/gorilla/websocket v1.5.3/go.mod h1:YR8l580nyteQvAITg2hZ9XVh4b55+EU/adAjf1fMHhE=
 github.com/invopop/jsonschema v0.14.0 h1:MHQqLhvpNUZfw+hM3AZDYK7jxO8FZoQeQM77g8iyZjg=
 github.com/invopop/jsonschema v0.14.0/go.mod h1:ygm6C2EaVNMBDPpaPlnOA2pFAxBnxGjFlMZABxm9n2I=
-github.com/kode4food/argex v0.1.11 h1:y0PWlXTOiP+6nSlkr2a7fRmHvZXaLN9WDuxAYpHdWCU=
-github.com/kode4food/argex v0.1.11/go.mod h1:JG0tTv5KE93koAXtOclwNu7KRS+wbuNV6HSu+topkWI=
+github.com/kode4food/argex v0.1.13 h1:RS6/ykS6WDeQiLlEYdHYXYg+mO65fwpU7dYrWpUs4xo=
+github.com/kode4food/argex v0.1.13/go.mod h1:JG0tTv5KE93koAXtOclwNu7KRS+wbuNV6HSu+topkWI=
 github.com/kode4food/caravan v0.0.0-20261110162553-22d42e0829c8 h1:Q2JSXKYvvC3Ne1JUjepfNavTp1dGKdi764LDyeXlOkI=
 github.com/kode4food/caravan v0.0.0-20261110162553-22d42e0829c8/go.mod h1:Tp+5ZCngBCAdnC25fcjuTCSiYYe5hyOQcuXM0NNUQdE=
 github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee h1:VCagisdenZ3Q0iSL0Ku5AOLr4g/GSYP7CwQJNm2G/mY=

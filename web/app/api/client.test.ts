@@ -1,5 +1,5 @@
 import { useAuthStore } from "@/app/store/authStore";
-import { ArgyllApi } from "./client";
+import { ArgyllApi, ProblemError } from "./client";
 import { AttributeRole, Feed, Space, Step } from "./types";
 
 const fetchMock = jest.fn() as jest.MockedFunction<typeof fetch>;
@@ -230,15 +230,48 @@ describe("ArgyllApi", () => {
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
-  test("throws the API error message", async () => {
+  test("throws the problem with its field errors", async () => {
+    const problem = {
+      type: "urn:argyll:problem:invalid-request",
+      title: "Invalid request",
+      status: 400,
+      detail: "invalid step: schema rejects value",
+      errors: [
+        {
+          detail: "maximum: got 2, want 1",
+          pointer: "/attributes/p/const/value",
+        },
+      ],
+    };
+    respond(problem, { ok: false, status: 400, statusText: "Bad Request" });
+
+    const err = await api
+      .getExecutionPlan({ goalSteps: [["step-1"]] })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ProblemError);
+    expect((err as ProblemError).message).toBe(problem.detail);
+    expect((err as ProblemError).problem).toEqual(problem);
+  });
+
+  test("throws the problem title without a detail", async () => {
     respond(
-      { error: "Server error" },
-      { ok: false, status: 400, statusText: "Bad Request" }
+      { title: "Not found", status: 404 },
+      { ok: false, status: 404, statusText: "Not Found" }
     );
 
-    await expect(
-      api.getExecutionPlan({ goalSteps: [["step-1"]] })
-    ).rejects.toThrow("Server error");
+    await expect(api.listAgentCapabilities()).rejects.toThrow("Not found");
+  });
+
+  test("throws the status without a problem body", async () => {
+    respond(null, {
+      ok: false,
+      status: 502,
+      statusText: "Bad Gateway",
+    });
+
+    await expect(api.listAgentCapabilities()).rejects.toThrow(
+      "502 Bad Gateway"
+    );
   });
 
   test("sends the sign-in token", async () => {
@@ -256,7 +289,7 @@ describe("ArgyllApi", () => {
     const login = jest.fn().mockResolvedValue(undefined);
     useAuthStore.setState({ isEnabled: true, login });
     respond(
-      { error: "authentication required" },
+      { detail: "authentication required" },
       { ok: false, status: 401, statusText: "Unauthorized" }
     );
 

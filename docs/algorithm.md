@@ -219,7 +219,7 @@ OUTPUTS_ALREADY_SATISFIED(step):
     require every output name to be in satisfied
 ```
 
-An attribute name accepts any JSON value until the catalog registers a JSON Schema for it. A plan copies the schemas of the names its steps declare, including the child plans it precomputes, so a long-lived flow keeps the schemas it started with. The engine checks schemas when steps and schemas are registered, against const values and optional defaults, and passes runtime values through as they arrive.
+An attribute name accepts any JSON value until the catalog registers a JSON Schema for it. A plan copies the schemas of the names its steps declare, including the child plans it precomputes, so a long-lived flow keeps the schemas it started with. The engine checks schemas when steps and schemas are registered, against const values and optional defaults, and passes runtime values through as they arrive. Registration also checks that a step's typed inputs satisfy the input shape each of its Argyll Expressions needs, as argex infers it. Each input takes its schema's shape under its collection policy: an array for `some` and `all`, one item at a time under `for_each`, possibly absent when optional, and any value after an input selector. A `match` script reads one candidate value. A Script Step's result shape must satisfy the schema of each output it produces. Lua scripts, metric selectors, feed folds, and space selectors stay untyped.
 
 The preview planner uses the same traversal: it selects strict providers when any exist, otherwise it includes all candidate providers for that input. A submitted plan validates its external required inputs against the names declared in init before execution.
 

@@ -1,7 +1,6 @@
 package engine
 
 import (
-	"errors"
 	"fmt"
 
 	"github.com/kode4food/timebox"
@@ -11,7 +10,7 @@ import (
 )
 
 var (
-	ErrFeedInUse = errors.New("feed in use")
+	ErrFeedInUse = api.NewProblemError(api.ProblemInUse, "feed in use")
 )
 
 // RegisterFeed persists a new Feed. Registering an equal definition again is a no-op

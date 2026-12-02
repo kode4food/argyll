@@ -60,7 +60,7 @@ func TestSameOriginRedirect(t *testing.T) {
 func TestNewProblem(t *testing.T) {
 	p := api.NewProblem(404, "flow not found")
 	as := assert.New(t)
-	as.Equal("about:blank", p.Type)
+	as.Equal(api.ProblemType("about:blank"), p.Type)
 	as.Equal("Not Found", p.Title)
 	as.Equal(404, p.Status)
 	as.Equal("flow not found", p.Detail)

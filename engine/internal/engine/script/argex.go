@@ -64,8 +64,8 @@ func (*ArgExEnv) Evaluate(c Compiled, _ *api.Step, inputs api.Args) (any, error)
 
 // CheckPredicate rejects an expression whose result can never be a Boolean
 func (*ArgExEnv) CheckPredicate(c Compiled) error {
-	result := c.(*compiledArgEx).StaticType()
-	if result.Known() && !result.Has(argex.TypeBool) {
+	result := c.(*compiledArgEx).Output().Kind
+	if result.Known() && !result.Has(argex.KindBool) {
 		return fmt.Errorf("%w, not %s", ErrNotBoolean, result)
 	}
 	return nil

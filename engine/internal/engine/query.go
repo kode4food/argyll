@@ -31,7 +31,7 @@ type (
 const DefaultFlowQueryLimit = 100
 
 var (
-	ErrInvalidFlowCursor = errors.New("invalid flow cursor")
+	ErrInvalidFlowCursor = api.NewProblemError(api.ProblemInvalid, "invalid flow cursor")
 	ErrQueryFlows        = errors.New("failed to query flows")
 )
 

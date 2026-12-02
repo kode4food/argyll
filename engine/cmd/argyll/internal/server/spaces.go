@@ -7,14 +7,15 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/kode4food/argyll/engine/internal/engine"
 	"github.com/kode4food/argyll/engine/pkg/api"
 )
 
 var (
+	ErrSpaceIDMismatch = errors.New("space ID in URL does not match space ID in body")
 	ErrListSpaces      = errors.New("failed to list spaces")
 	ErrPreviewSpace    = errors.New("failed to preview space")
 	ErrRegisterSpace   = errors.New("failed to register space")
+	ErrUpdateSpace     = errors.New("failed to update space")
 	ErrUnregisterSpace = errors.New("failed to unregister space")
 )
 
@@ -33,30 +34,15 @@ func (s *Server) createSpace(c *gin.Context) {
 	}
 	sp := body.Normalize()
 	err := s.engine.RegisterSpace(sp)
-	if err == nil {
-		c.JSON(http.StatusCreated, api.SpaceRegisteredResponse{
-			Space:   sp,
-			Message: "Space registered",
-		})
+	if writeError(c, writeErrorArgs{
+		sentinel: ErrRegisterSpace,
+		err:      err,
+	}) {
 		return
 	}
-	if errors.Is(err, api.ErrSpaceExists) {
-		c.JSON(http.StatusConflict, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusConflict,
-		})
-		return
-	}
-	if errors.Is(err, api.ErrInvalidSpace) {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusBadRequest,
-		})
-		return
-	}
-	c.JSON(http.StatusInternalServerError, api.ErrorResponse{
-		Error:  fmt.Sprintf("%s: %v", ErrRegisterSpace, err),
-		Status: http.StatusInternalServerError,
+	c.JSON(http.StatusCreated, api.SpaceRegisteredResponse{
+		Space:   sp,
+		Message: "Space registered",
 	})
 }
 
@@ -66,23 +52,15 @@ func (s *Server) previewSpace(c *gin.Context) {
 		return
 	}
 	preview, err := s.engine.PreviewSpace(*sp)
-	if errors.Is(err, api.ErrInvalidSpace) {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusBadRequest,
-		})
-		return
-	}
 	writeValue(c, ErrPreviewSpace, preview, err)
 }
 
 func (s *Server) getSpace(c *gin.Context) {
 	cat, err := s.engine.GetCatalogState()
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, api.ErrorResponse{
-			Error:  fmt.Sprintf("%s: %v", ErrGetCatalogState, err),
-			Status: http.StatusInternalServerError,
-		})
+	if writeError(c, writeErrorArgs{
+		sentinel: ErrGetCatalogState,
+		err:      err,
+	}) {
 		return
 	}
 	id := sanitizedParam[api.SpaceID](c, "space_id")
@@ -90,10 +68,7 @@ func (s *Server) getSpace(c *gin.Context) {
 		c.JSON(http.StatusOK, sp)
 		return
 	}
-	c.JSON(http.StatusNotFound, api.ErrorResponse{
-		Error:  fmt.Sprintf("%s: %s", api.ErrSpaceNotFound, id),
-		Status: http.StatusNotFound,
-	})
+	writeProblem(c, api.ProblemNotFound, fmt.Errorf("%w: %s", api.ErrSpaceNotFound, id))
 }
 
 func (s *Server) listSpaceSteps(c *gin.Context) {
@@ -106,10 +81,7 @@ func (s *Server) listSpaceSteps(c *gin.Context) {
 	}
 	id := sanitizedParam[api.SpaceID](c, "space_id")
 	if _, ok := cat.Spaces.Defined[id]; !ok {
-		c.JSON(http.StatusNotFound, api.ErrorResponse{
-			Error:  fmt.Sprintf("%s: %s", api.ErrSpaceNotFound, id),
-			Status: http.StatusNotFound,
-		})
+		writeProblem(c, api.ProblemNotFound, fmt.Errorf("%w: %s", api.ErrSpaceNotFound, id))
 		return
 	}
 	selected := cat.SpaceSteps(id)
@@ -131,72 +103,32 @@ func (s *Server) updateSpace(c *gin.Context) {
 	sp := body.Normalize()
 	id := sanitizedParam[api.SpaceID](c, "space_id")
 	if sp.ID != id {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  "Space ID in URL does not match space ID in body",
-			Status: http.StatusBadRequest,
-		})
+		writeProblem(c, api.ProblemInvalid, ErrSpaceIDMismatch)
 		return
 	}
 	err := s.engine.UpdateSpace(sp)
-	if err == nil {
-		c.JSON(http.StatusOK, api.SpaceRegisteredResponse{
-			Space:   sp,
-			Message: "Space updated",
-		})
+	if writeError(c, writeErrorArgs{
+		sentinel: ErrUpdateSpace,
+		err:      err,
+	}) {
 		return
 	}
-	if errors.Is(err, api.ErrSpaceNotFound) {
-		c.JSON(http.StatusNotFound, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusNotFound,
-		})
-		return
-	}
-	if errors.Is(err, engine.ErrSpaceGoalExcluded) {
-		c.JSON(http.StatusConflict, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusConflict,
-		})
-		return
-	}
-	if errors.Is(err, api.ErrInvalidSpace) {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusBadRequest,
-		})
-		return
-	}
-	c.JSON(http.StatusInternalServerError, api.ErrorResponse{
-		Error:  fmt.Sprintf("failed to update space: %v", err),
-		Status: http.StatusInternalServerError,
+	c.JSON(http.StatusOK, api.SpaceRegisteredResponse{
+		Space:   sp,
+		Message: "Space updated",
 	})
 }
 
 func (s *Server) deleteSpace(c *gin.Context) {
 	id := sanitizedParam[api.SpaceID](c, "space_id")
 	err := s.engine.UnregisterSpace(id)
-	if err == nil {
-		c.JSON(http.StatusOK, api.MessageResponse{
-			Message: "Space unregistered",
-		})
+	if writeError(c, writeErrorArgs{
+		sentinel: ErrUnregisterSpace,
+		err:      err,
+	}) {
 		return
 	}
-	if errors.Is(err, api.ErrSpaceNotFound) {
-		c.JSON(http.StatusNotFound, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusNotFound,
-		})
-		return
-	}
-	if errors.Is(err, engine.ErrSpaceInUse) {
-		c.JSON(http.StatusConflict, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusConflict,
-		})
-		return
-	}
-	c.JSON(http.StatusInternalServerError, api.ErrorResponse{
-		Error:  fmt.Sprintf("%s: %v", ErrUnregisterSpace, err),
-		Status: http.StatusInternalServerError,
+	c.JSON(http.StatusOK, api.MessageResponse{
+		Message: "Space unregistered",
 	})
 }

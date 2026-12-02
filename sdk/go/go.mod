@@ -13,7 +13,7 @@ require (
 require (
 	github.com/BurntSushi/toml v1.6.0 // indirect
 	github.com/Shopify/go-lua v0.0.0-20261007132305-3f823f845ff9 // indirect
-	github.com/kode4food/argex v0.1.11 // indirect
+	github.com/kode4food/argex v0.1.13 // indirect
 	github.com/kode4food/caravan v0.0.0-20261110162553-22d42e0829c8 // indirect
 	github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect

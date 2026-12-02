@@ -150,12 +150,6 @@ type (
 	MessageResponse struct {
 		Message string `json:"message"`
 	}
-
-	// ErrorResponse contains error details for failed requests
-	ErrorResponse struct {
-		Error  string `json:"error"`
-		Status int    `json:"status,omitempty"`
-	}
 )
 
 // Sanitized returns the request, or a copy with its flow ID and every ID it references sanitized

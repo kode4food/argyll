@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/kode4food/lru"
+	"github.com/santhosh-tekuri/jsonschema/v6"
 
 	"github.com/kode4food/argyll/engine/pkg/api"
 )
@@ -48,6 +49,10 @@ type (
 
 	predicateChecker interface {
 		CheckPredicate(Compiled) error
+	}
+
+	schemaChecker interface {
+		CheckSchemas(*api.Step, map[api.Name]*jsonschema.Schema) error
 	}
 )
 
@@ -155,6 +160,21 @@ func (r *Registry) ValidateStep(st *api.Step) error {
 		}
 		if err := r.ValidatePredicate(MatchStep, cfg); err != nil {
 			return fmt.Errorf("attribute %q match: %w", name, err)
+		}
+	}
+	return nil
+}
+
+// CheckSchemas checks a Step's scripts against the schemas of its typed Attributes, keyed by
+// Attribute name, in each language that reads them
+func (r *Registry) CheckSchemas(st *api.Step, schemas map[api.Name]*jsonschema.Schema) error {
+	for _, env := range r.envs {
+		sc, ok := env.(schemaChecker)
+		if !ok {
+			continue
+		}
+		if err := sc.CheckSchemas(st, schemas); err != nil {
+			return err
 		}
 	}
 	return nil

@@ -12,7 +12,7 @@ Required `first` and `last` need a value and can fail with empty init. `some` an
 
 ## Schemas
 
-An Attribute name accepts any JSON value until `register_schema` gives it a Schema, a JSON Schema 2020-12 document that `update_schema` replaces. Registration checks the const values and optional defaults of Steps that declare the name, with `some` and `all` defaults as arrays of conforming values, and rejects a schema change that breaks one. Each plan records the schemas of the names its Steps declare, so a running Flow keeps the schemas it started with. Runtime values pass through as they arrive. Agent Steps see their typed inputs and outputs, and the agent worker sends mismatched `finish` outputs back to the model to correct.
+An Attribute name accepts any JSON value until `register_schema` gives it a Schema, a JSON Schema 2020-12 document that `update_schema` replaces. Registration checks the const values and optional defaults of Steps that declare the name, with `some` and `all` defaults as arrays of conforming values. It also checks how their Argyll Expressions read the typed values, so a predicate, `match` script, or input selector that reads a typed value in a way that always fails is rejected, and so is a Script Step result that conflicts with an output's schema. A schema change that breaks a registered Step is rejected. Each plan records the schemas of the names its Steps declare, so a running Flow keeps the schemas it started with. Runtime values pass through as they arrive. Agent Steps see their typed inputs and outputs, and the agent worker sends mismatched `finish` outputs back to the model to correct.
 
 ## Flow outcome and settlement
 

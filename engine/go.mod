@@ -9,10 +9,11 @@ require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/gorilla/websocket v1.5.3
-	github.com/kode4food/argex v0.1.11
+	github.com/kode4food/argex v0.1.13
 	github.com/kode4food/caravan v0.0.0-20261110162553-22d42e0829c8
 	github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee
 	github.com/kode4food/timebox v0.5.1-0.20261128131043-72725bb74336
+	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/oauth2 v0.38.0
 )
@@ -48,7 +49,6 @@ require (
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/quic-go/qpack v0.6.0 // indirect
 	github.com/quic-go/quic-go v0.66.0 // indirect
-	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/ugorji/go/codec v1.3.2 // indirect
 	go.etcd.io/raft/v3 v3.7.0 // indirect

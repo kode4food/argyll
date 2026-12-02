@@ -17,8 +17,7 @@ require (
 	github.com/coreos/go-oidc/v3 v3.21.0 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.9 // indirect
 	github.com/go-openapi/jsonpointer v1.0.3 // indirect
-	github.com/kode4food/argex v0.1.11 // indirect
-	github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee // indirect
+	github.com/kode4food/argex v0.1.13 // indirect
 	github.com/kode4food/timebox v0.5.1-0.20261128131043-72725bb74336 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
 	github.com/segmentio/encoding v0.5.4 // indirect

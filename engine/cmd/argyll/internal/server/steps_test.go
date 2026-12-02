@@ -315,10 +315,9 @@ func TestDeleteStepNotFound(t *testing.T) {
 
 		assert.Equal(t, http.StatusNotFound, w.Code)
 
-		var response api.ErrorResponse
-		err := json.Unmarshal(w.Body.Bytes(), &response)
-		assert.NoError(t, err)
-		assert.Contains(t, response.Error, "not found")
+		p := problemOf(t, w)
+		assert.Equal(t, api.ProblemNotFound, p.Type)
+		assert.Equal(t, api.ErrStepNotFound.Error()+": missing-step", p.Detail)
 	})
 }
 
@@ -388,10 +387,9 @@ func TestDeleteStepMissing(t *testing.T) {
 
 		assert.Equal(t, http.StatusNotFound, w.Code)
 
-		var response api.ErrorResponse
-		err := json.Unmarshal(w.Body.Bytes(), &response)
-		assert.NoError(t, err)
-		assert.Contains(t, response.Error, "not found")
+		p := problemOf(t, w)
+		assert.Equal(t, api.ProblemNotFound, p.Type)
+		assert.Equal(t, api.ErrStepNotFound.Error()+": nonexistent", p.Detail)
 	})
 }
 

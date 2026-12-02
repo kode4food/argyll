@@ -61,15 +61,15 @@ paths:
         "401":
           description: Missing or invalid bearer token
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "./engine-api.yaml#/components/schemas/ErrorResponse"
+                $ref: "./engine-api.yaml#/components/schemas/ProblemDetails"
         "403":
           description: The token lacks the `admin` role
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "./engine-api.yaml#/components/schemas/ErrorResponse"
+                $ref: "./engine-api.yaml#/components/schemas/ProblemDetails"
         "4XX":
           description: |
             Request rejected. Use 400 for an invalid request or 422 for an
@@ -113,15 +113,15 @@ paths:
         "401":
           description: Missing or invalid bearer token
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "./engine-api.yaml#/components/schemas/ErrorResponse"
+                $ref: "./engine-api.yaml#/components/schemas/ProblemDetails"
         "403":
           description: The token lacks the `operator` role
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "./engine-api.yaml#/components/schemas/ErrorResponse"
+                $ref: "./engine-api.yaml#/components/schemas/ProblemDetails"
         "4XX":
           description: |
             Request rejected. 400 is an invalid conversation. 422 is an

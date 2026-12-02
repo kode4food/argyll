@@ -105,10 +105,5 @@ func (s *Server) relay(w http.ResponseWriter, r *http.Request) {
 }
 
 func writeError(w http.ResponseWriter, status int, err error) {
-	w.Header().Set("Content-Type", api.JSONContentType)
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(api.ErrorResponse{
-		Error:  err.Error(),
-		Status: status,
-	})
+	api.WriteProblem(w, api.NewProblem(status, err.Error()))
 }

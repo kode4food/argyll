@@ -170,7 +170,13 @@ export interface ProblemDetails {
   title?: string;
   detail?: string;
   instance?: string;
+  errors?: ProblemFieldError[];
   status?: number;
+}
+
+export interface ProblemFieldError {
+  detail: string;
+  pointer?: string;
 }
 
 export interface AgentProvider {

@@ -7,6 +7,7 @@ import {
   AgentCapabilities,
   AgentChatReply,
   AgentChatRequest,
+  ProblemDetails,
   QueryFlowsResponse,
   QueryFlowsRequest,
   Space,
@@ -36,6 +37,17 @@ export interface ExecutionPlanOptions {
 // Escape the name so characters such as ? and # remain part of it
 const schemaPath = (name: string): string =>
   `/engine/schemas/${encodeURIComponent(name)}`;
+
+// ProblemError carries the problem details of a failed request
+export class ProblemError extends Error {
+  readonly problem: ProblemDetails;
+
+  constructor(message: string, problem: ProblemDetails) {
+    super(message);
+    this.name = "ProblemError";
+    this.problem = problem;
+  }
+}
 
 export class ArgyllApi {
   private readonly baseURL: string;
@@ -71,14 +83,14 @@ export class ArgyllApi {
       );
     }
     if (!response.ok) {
-      const hasError = data && typeof data === "object" && "error" in data;
-      const hasDetail = data && typeof data === "object" && "detail" in data;
-      const message = hasError
-        ? String(data.error)
-        : hasDetail
-          ? String(data.detail)
-          : `${response.status} ${response.statusText}`;
-      throw new Error(message);
+      const problem: ProblemDetails =
+        data && typeof data === "object" ? data : {};
+      throw new ProblemError(
+        problem.detail ||
+          problem.title ||
+          `${response.status} ${response.statusText}`,
+        problem
+      );
     }
 
     return data as T;

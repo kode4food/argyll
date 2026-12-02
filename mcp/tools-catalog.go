@@ -52,7 +52,8 @@ const (
 	schemaShape = "The schema is a self-contained JSON Schema 2020-12 document, and its " +
 		"references resolve within it through $defs. Registered Steps that declare the name " +
 		"need const values and optional defaults that conform, with collect all or some " +
-		"defaults as arrays of conforming values. Flows already started keep the schemas their " +
+		"defaults as arrays of conforming values, and Argyll Expressions that read and " +
+		"return values the schema allows. Flows already started keep the schemas their " +
 		"plans recorded"
 )
 

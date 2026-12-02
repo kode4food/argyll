@@ -62,9 +62,9 @@ var (
 	ErrFeedAttributeReserved = errors.New("feed attribute uses reserved name")
 	ErrFeedAttributeRepeated = errors.New("feed attribute repeated")
 	ErrFeedAttributeUnknown  = errors.New("feed attribute is no Step output or metric")
-	ErrFeedNotFound          = errors.New("feed not found")
-	ErrFeedExists            = errors.New("feed exists")
-	ErrInvalidFeed           = errors.New("invalid feed")
+	ErrFeedNotFound          = NewProblemError(ProblemNotFound, "feed not found")
+	ErrFeedExists            = NewProblemError(ProblemExists, "feed exists")
+	ErrInvalidFeed           = NewProblemError(ProblemInvalid, "invalid feed")
 )
 
 // Validate checks the definition's shape. The fold's language and syntax are left to the script

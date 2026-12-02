@@ -47,15 +47,12 @@ func (s *Server) handleWebhook(c *gin.Context) {
 		log.StepID(req.FlowStep.StepID),
 		log.Token(req.Token),
 		log.Error(err))
-	status := callbackStatus(err)
+	typ := callbackProblem(err)
 	// A follower may still be applying the work item or its secret, so the caller retries
 	if unmatched(err) && !s.lookupIsFinal() {
-		status = http.StatusServiceUnavailable
+		typ = api.ProblemUnavailable
 	}
-	c.JSON(status, api.ErrorResponse{
-		Error:  err.Error(),
-		Status: status,
-	})
+	writeProblem(c, typ, err)
 }
 
 // lookupIsFinal reports whether a lookup miss here rejects the callback. A follower applies a
@@ -120,9 +117,9 @@ func invalidCallback(err error) error {
 	return fmt.Errorf("%w: %w", builtins.ErrInvalidCallback, err)
 }
 
-func callbackStatus(err error) int {
+func callbackProblem(err error) api.ProblemType {
 	if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
-		return http.StatusRequestEntityTooLarge
+		return api.ProblemTooLarge
 	}
 	switch {
 	case errors.Is(err, builtins.ErrInvalidCallback),
@@ -131,11 +128,11 @@ func callbackStatus(err error) int {
 		errors.Is(err, builtins.ErrCallbackExecutionNotFound),
 		errors.Is(err, api.ErrWorkItemNotFound),
 		errors.Is(err, builtins.ErrCallbackNotCompensating):
-		return http.StatusBadRequest
+		return api.ProblemInvalid
 	case errors.Is(err, builtins.ErrCallbackSecret):
-		return http.StatusForbidden
+		return api.ProblemForbidden
 	default:
-		return http.StatusInternalServerError
+		return api.ProblemInternalError
 	}
 }
 

@@ -114,10 +114,7 @@ func bindJSON[T api.Sanitizer[T]](c *gin.Context, limit int64) (T, bool) {
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
 	var v T
 	if err := json.NewDecoder(c.Request.Body).Decode(&v); err != nil {
-		c.JSON(http.StatusBadRequest, api.ErrorResponse{
-			Error:  fmt.Sprintf("%s: %v", ErrInvalidJSON, err),
-			Status: http.StatusBadRequest,
-		})
+		writeProblem(c, api.ProblemInvalid, fmt.Errorf("%w: %w", ErrInvalidJSON, err))
 		return v, false
 	}
 	return v.Sanitized(), true
@@ -133,13 +130,20 @@ type writeErrorArgs struct {
 	err      error
 }
 
+// writeError writes err as its problem type, or as an internal error that the sentinel describes.
+// It reports whether there was an error to write
 func writeError(c *gin.Context, args writeErrorArgs) bool {
 	if args.err == nil {
 		return false
 	}
-	c.JSON(http.StatusInternalServerError, api.ErrorResponse{
-		Error:  fmt.Sprintf("%s: %v", args.sentinel, args.err),
-		Status: http.StatusInternalServerError,
-	})
+	if typ, ok := api.ProblemTypeOf(args.err); ok {
+		writeProblem(c, typ, args.err)
+		return true
+	}
+	writeProblem(c, api.ProblemInternalError, fmt.Errorf("%w: %w", args.sentinel, args.err))
 	return true
+}
+
+func writeProblem(c *gin.Context, typ api.ProblemType, err error) {
+	api.WriteProblem(c.Writer, api.NewTypedProblem(typ, err))
 }

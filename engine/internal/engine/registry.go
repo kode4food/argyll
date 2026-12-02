@@ -1,7 +1,6 @@
 package engine
 
 import (
-	"errors"
 	"fmt"
 
 	"github.com/kode4food/timebox"
@@ -17,15 +16,8 @@ type catalogTx struct {
 }
 
 var (
-	ErrSubFlowGoalInUse = errors.New("goal in use")
+	ErrSubFlowGoalInUse = api.NewProblemError(api.ProblemInUse, "goal in use")
 )
-
-// UnregisterStep removes a step from the engine registry
-func (e *Engine) UnregisterStep(sid api.StepID) error {
-	return e.catalogTx(func(tx *catalogTx) error {
-		return tx.remove(sid)
-	})
-}
 
 // RegisterStep registers a new step with the engine after validating its configuration and checking
 // for conflicts
@@ -55,6 +47,13 @@ func (e *Engine) UpdateStep(st *api.Step) error {
 	})
 }
 
+// UnregisterStep removes a step from the engine registry
+func (e *Engine) UnregisterStep(sid api.StepID) error {
+	return e.catalogTx(func(tx *catalogTx) error {
+		return tx.remove(sid)
+	})
+}
+
 func (e *Engine) catalogTx(fn func(*catalogTx) error) error {
 	return e.engStore.Transact(func(t *timebox.Transaction) error {
 		tx := storeTx{
@@ -66,9 +65,31 @@ func (e *Engine) catalogTx(fn func(*catalogTx) error) error {
 	})
 }
 
-func (tx storeTx) catalogTx(
-	fn func(*catalogTx) error,
-) (api.CatalogState, error) {
+func (e *Engine) validateStep(st *api.Step) error {
+	if err := call.Perform(
+		st.Validate, call.WithArg(e.mapper.validateStep, st),
+		call.WithArg(e.scripts.ValidateStep, st), call.WithArg(e.steps.Validate, st),
+	); err != nil {
+		return fmt.Errorf("%w: %w", api.ErrInvalidStep, err)
+	}
+	return nil
+}
+
+func (e *Engine) validateStepUpsert(
+	cat *api.CatalogState, newStep *api.Step, children func(*api.Step) (*api.Goals, error),
+) error {
+	if err := call.Perform(
+		call.WithArgs(e.validateSpaceSubFlows, cat, newStep),
+		call.WithArgs(validateStepFeeds, cat, newStep),
+		call.WithArgs(e.checkStepSchemas, cat.Schemas, newStep),
+		func() error { return detectStepCycles(cat, newStep, children) },
+	); err != nil {
+		return fmt.Errorf("%w: %w", api.ErrInvalidStep, err)
+	}
+	return nil
+}
+
+func (tx storeTx) catalogTx(fn func(*catalogTx) error) (api.CatalogState, error) {
 	return tx.Exec(tx.catalogExec, events.CatalogKey,
 		func(_ api.CatalogState, ag *CatalogAggregator) error {
 			return fn(&catalogTx{
@@ -139,14 +160,13 @@ func (tx *catalogTx) remove(sid api.StepID) error {
 	)
 }
 
-func (e *Engine) validateStep(st *api.Step) error {
-	if err := call.Perform(
-		st.Validate, call.WithArg(e.mapper.validateStep, st),
-		call.WithArg(e.scripts.ValidateStep, st), call.WithArg(e.steps.Validate, st),
-	); err != nil {
-		return fmt.Errorf("%w: %w", api.ErrInvalidStep, err)
+func (tx *catalogTx) prepareStep(st *api.Step) (*api.Step, error) {
+	st = st.WithWorkDefaults(&tx.config.Work)
+	st.Tags = st.Tags.Normalize()
+	if err := tx.validateStep(st); err != nil {
+		return nil, err
 	}
-	return nil
+	return st, nil
 }
 
 func (tx *catalogTx) raiseStepRegisteredEvent(st *api.Step) error {
@@ -173,9 +193,7 @@ func (tx *catalogTx) raiseStepUpdatedEvent(st *api.Step) error {
 
 // raiseStepEvent raises the event and records the step's health in one transaction, so a registered
 // step always has the health it implies
-func (tx *catalogTx) raiseStepEvent(
-	st *api.Step, raise func([]api.SpaceID) error,
-) error {
+func (tx *catalogTx) raiseStepEvent(st *api.Step, raise func([]api.SpaceID) error) error {
 	cat := tx.ag.Value()
 	spaces, err := tx.matchingSpaceIDs(&cat, st)
 	if err != nil {
@@ -185,29 +203,6 @@ func (tx *catalogTx) raiseStepEvent(
 		return err
 	}
 	return resetStepHealth(tx.storeTx, st)
-}
-
-func (tx *catalogTx) prepareStep(st *api.Step) (*api.Step, error) {
-	st = st.WithWorkDefaults(&tx.config.Work)
-	st.Tags = st.Tags.Normalize()
-	if err := tx.validateStep(st); err != nil {
-		return nil, err
-	}
-	return st, nil
-}
-
-func (e *Engine) validateStepUpsert(
-	cat *api.CatalogState, newStep *api.Step, children func(*api.Step) (*api.Goals, error),
-) error {
-	if err := call.Perform(
-		call.WithArgs(e.validateSpaceSubFlows, cat, newStep),
-		call.WithArgs(validateStepFeeds, cat, newStep),
-		call.WithArgs(validateStepSchemas, cat, newStep),
-		func() error { return detectStepCycles(cat, newStep, children) },
-	); err != nil {
-		return fmt.Errorf("%w: %w", api.ErrInvalidStep, err)
-	}
-	return nil
 }
 
 func resetStepHealth(tx storeTx, st *api.Step) error {

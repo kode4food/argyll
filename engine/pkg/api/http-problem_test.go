@@ -1,6 +1,8 @@
 package api_test
 
 import (
+	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -69,4 +71,29 @@ func TestReadHTTPProblemFailure(t *testing.T) {
 	})
 	assert.Equal(t, http.StatusBadGateway, p.Status)
 	assert.Contains(t, p.Detail, io.ErrUnexpectedEOF.Error())
+}
+
+func TestWriteProblem(t *testing.T) {
+	errs := api.ProblemErrors{
+		{Detail: "p value should be at most 1, got 2", Pointer: "/attributes/p/const/value"},
+		{Detail: "q value should have at least 3 characters, got 1"},
+	}
+	err := fmt.Errorf("%w: %w", api.ErrInvalidStep, errs)
+	assert.Equal(t, "invalid step: p value should be at most 1, got 2. "+
+		"q value should have at least 3 characters, got 1", err.Error())
+
+	w := httptest.NewRecorder()
+	api.WriteProblem(w, api.NewTypedProblem(api.ProblemInvalid, err))
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+	assert.Equal(t, api.ProblemJSONContentType, w.Header().Get("Content-Type"))
+
+	var p api.ProblemDetails
+	assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &p))
+	assert.Equal(t, api.ProblemDetails{
+		Type:   api.ProblemInvalid,
+		Title:  "Invalid request",
+		Detail: err.Error(),
+		Errors: errs,
+		Status: http.StatusBadRequest,
+	}, p)
 }

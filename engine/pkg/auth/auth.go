@@ -2,7 +2,6 @@ package auth
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -57,11 +56,11 @@ func Handler(next http.Handler, a Authenticator, role Role) http.Handler {
 		p, err := a.Authenticate(r)
 		if err != nil || p == nil {
 			w.Header().Set("WWW-Authenticate", "Bearer")
-			writeError(w, http.StatusUnauthorized, ErrUnauthenticated)
+			api.WriteProblem(w, api.NewTypedProblem(api.ProblemUnauthorized, ErrUnauthenticated))
 			return
 		}
 		if !p.Allows(role) {
-			writeError(w, http.StatusForbidden, forbidden(p, role))
+			api.WriteProblem(w, api.NewTypedProblem(api.ProblemForbidden, forbidden(p, role)))
 			return
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), principalKey{}, p)))
@@ -129,13 +128,4 @@ func bearerToken(r *http.Request) (string, bool) {
 		}
 	}
 	return "", false
-}
-
-func writeError(w http.ResponseWriter, status int, err error) {
-	w.Header().Set("Content-Type", api.JSONContentType)
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(api.ErrorResponse{
-		Error:  err.Error(),
-		Status: status,
-	})
 }

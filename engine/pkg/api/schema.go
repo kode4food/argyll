@@ -24,9 +24,9 @@ type (
 var (
 	ErrSchemaNameEmpty = errors.New("schema name empty")
 	ErrSchemaRequired  = errors.New("schema document required")
-	ErrSchemaNotFound  = errors.New("schema not found")
-	ErrSchemaExists    = errors.New("schema exists")
-	ErrInvalidSchema   = errors.New("invalid schema")
+	ErrSchemaNotFound  = NewProblemError(ProblemNotFound, "schema not found")
+	ErrSchemaExists    = NewProblemError(ProblemExists, "schema exists")
+	ErrInvalidSchema   = NewProblemError(ProblemInvalid, "invalid schema")
 )
 
 // Validate checks the definition's shape. Compiling the schema itself is left to the engine

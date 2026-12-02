@@ -207,21 +207,7 @@ func (s *Server) handleEngineHealthByID(c *gin.Context) {
 	sid := sanitizedParam[api.StepID](c, "step_id")
 
 	health, err := s.engine.GetStepHealth(sid)
-	if errors.Is(err, api.ErrStepNotFound) {
-		c.JSON(http.StatusNotFound, api.ErrorResponse{
-			Error:  err.Error(),
-			Status: http.StatusNotFound,
-		})
-		return
-	}
-	if writeError(c, writeErrorArgs{
-		sentinel: ErrGetStepHealth,
-		err:      err,
-	}) {
-		return
-	}
-
-	c.JSON(http.StatusOK, health)
+	writeValue(c, ErrGetStepHealth, health, err)
 }
 
 func probesHealth(st *api.Step) bool {

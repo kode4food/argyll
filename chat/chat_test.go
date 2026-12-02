@@ -105,7 +105,7 @@ func TestChat(t *testing.T) {
 			t.Run(tc.name, func(t *testing.T) {
 				w := postChat(tc.workers, tc.body)
 				assert.Equal(t, tc.status, w.Code)
-				var res api.ErrorResponse
+				var res api.ProblemDetails
 				assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &res))
 				assert.Equal(t, tc.status, res.Status)
 			})

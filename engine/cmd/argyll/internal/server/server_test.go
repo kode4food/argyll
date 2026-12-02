@@ -1126,7 +1126,7 @@ func TestQueryFlowsInvalidStatuses(t *testing.T) {
 		router.ServeHTTP(w, req)
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
-		assert.Contains(t, w.Body.String(), "Invalid statuses")
+		assert.Equal(t, server.ErrInvalidStatuses.Error(), problemOf(t, w).Detail)
 	})
 }
 
@@ -1633,7 +1633,7 @@ func TestQueryFlowsLimitTooHigh(t *testing.T) {
 		router.ServeHTTP(w, req)
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
-		assert.Contains(t, w.Body.String(), "Limit must be between")
+		assert.Equal(t, limitDetail(), problemOf(t, w).Detail)
 	})
 }
 
@@ -1680,7 +1680,7 @@ func TestQueryFlowsNegativeLimit(t *testing.T) {
 		router.ServeHTTP(w, req)
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
-		assert.Contains(t, w.Body.String(), "Limit must be between")
+		assert.Equal(t, limitDetail(), problemOf(t, w).Detail)
 	})
 }
 
@@ -1696,7 +1696,7 @@ func TestQueryFlowsInvalidIDPrefix(t *testing.T) {
 		router.ServeHTTP(w, req)
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
-		assert.Contains(t, w.Body.String(), "Invalid ID prefix")
+		assert.Equal(t, server.ErrInvalidIDPrefix.Error(), problemOf(t, w).Detail)
 	})
 }
 
@@ -1712,7 +1712,7 @@ func TestQueryFlowsInvalidEmptyTag(t *testing.T) {
 		router.ServeHTTP(w, req)
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
-		assert.Contains(t, w.Body.String(), "Invalid tags")
+		assert.Equal(t, server.ErrInvalidTags.Error(), problemOf(t, w).Detail)
 	})
 }
 
@@ -1863,4 +1863,15 @@ func peerOnlyConfig(base *config.Config) *config.Config {
 	cfg := util.MutableCopy(base)
 	cfg.NodeID = "node-2"
 	return cfg
+}
+
+func problemOf(t *testing.T, w *httptest.ResponseRecorder) api.ProblemDetails {
+	t.Helper()
+	var p api.ProblemDetails
+	assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &p))
+	return p
+}
+
+func limitDetail() string {
+	return fmt.Sprintf("%s: must be between 0 and %d", server.ErrInvalidLimit, server.MaxQueryLimit)
 }

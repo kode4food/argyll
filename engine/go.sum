@@ -26,6 +26,8 @@ github.com/dgraph-io/ristretto/v2 v2.4.2 h1:x0cvjmUKxt764Yxdk2nr94we1AvPPAMh1rh5
 github.com/dgraph-io/ristretto/v2 v2.4.2/go.mod h1:0KsrXtXvnv0EqnzyowllbVJB8yBonswa2lTCK2gGo9E=
 github.com/dgryski/go-farm v0.0.0-20240924180020-3414d57e47da h1:aIftn67I1fkbMa512G+w+Pxci9hJPB8oMnkcP3iZF38=
 github.com/dgryski/go-farm v0.0.0-20240924180020-3414d57e47da/go.mod h1:SqUrOPUnsFjfmXRMNPybcSiG0BgUW2AuFH8PAnS2iTw=
+github.com/dlclark/regexp2 v1.11.0 h1:G/nrcoOa7ZXlpoa/91N3X7mM3r8eIlMBBJZvsz/mxKI=
+github.com/dlclark/regexp2 v1.11.0/go.mod h1:DHkYz0B9wPfa6wondMfaivmHpzrQ3v9q8cnmRbL6yW8=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
 github.com/gabriel-vasile/mimetype v1.4.16 h1:5izNFuvA37st1dDRAcA7TtmngBmRgiIPDmTtiEvjx1E=
@@ -68,16 +70,12 @@ github.com/klauspost/compress v1.20.5 h1:rJj5VjH4xQxbnLphg6eqUcDxRFCw1jpMdDY9qXl
 github.com/klauspost/compress v1.20.5/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/klauspost/cpuid/v2 v2.4.2 h1:xRw7IZEsAgVCp6trS/DgWbTAqpixhmywgVgBjYGg1bQ=
 github.com/klauspost/cpuid/v2 v2.4.2/go.mod h1:19jmZ9mjzoF//ddRSUsv0zfBTJWh3QJh9FNxZTMrGxU=
-github.com/kode4food/argex v0.1.11 h1:y0PWlXTOiP+6nSlkr2a7fRmHvZXaLN9WDuxAYpHdWCU=
-github.com/kode4food/argex v0.1.11/go.mod h1:JG0tTv5KE93koAXtOclwNu7KRS+wbuNV6HSu+topkWI=
+github.com/kode4food/argex v0.1.13 h1:RS6/ykS6WDeQiLlEYdHYXYg+mO65fwpU7dYrWpUs4xo=
+github.com/kode4food/argex v0.1.13/go.mod h1:JG0tTv5KE93koAXtOclwNu7KRS+wbuNV6HSu+topkWI=
 github.com/kode4food/caravan v0.0.0-20261110162553-22d42e0829c8 h1:Q2JSXKYvvC3Ne1JUjepfNavTp1dGKdi764LDyeXlOkI=
 github.com/kode4food/caravan v0.0.0-20261110162553-22d42e0829c8/go.mod h1:Tp+5ZCngBCAdnC25fcjuTCSiYYe5hyOQcuXM0NNUQdE=
 github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee h1:VCagisdenZ3Q0iSL0Ku5AOLr4g/GSYP7CwQJNm2G/mY=
 github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee/go.mod h1:ImaqGCdrewxDfqKE71F6OPo08LTCNeOubcf93W6VWAY=
-github.com/kode4food/timebox v0.5.1-0.20261127115456-d99482dcddaa h1:Zu0GKcroGdFIsiT65hK4NLHCcThye55/QIDDIYYIPNs=
-github.com/kode4food/timebox v0.5.1-0.20261127115456-d99482dcddaa/go.mod h1:9pldjQPvnOV1syPyYTl6PtmmEmzFZ21/o+7dGjKiFlQ=
-github.com/kode4food/timebox v0.5.1-0.20261128092604-3d8e4cba7996 h1:3CN/6kHJNTld+acz2eqvRRR6zSvUgeF9Ob0nNdeCaAw=
-github.com/kode4food/timebox v0.5.1-0.20261128092604-3d8e4cba7996/go.mod h1:9pldjQPvnOV1syPyYTl6PtmmEmzFZ21/o+7dGjKiFlQ=
 github.com/kode4food/timebox v0.5.1-0.20261128131043-72725bb74336 h1:yFEYUOUk3mnCN96RcRBmoKZYzmenOFBeZPXx05UaIGQ=
 github.com/kode4food/timebox v0.5.1-0.20261128131043-72725bb74336/go.mod h1:9pldjQPvnOV1syPyYTl6PtmmEmzFZ21/o+7dGjKiFlQ=
 github.com/leodido/go-urn v1.5.0 h1:pLqT2kq1zpHW/1D18QMjMpdtX7cekxqtJJjg5ANyWw0=
