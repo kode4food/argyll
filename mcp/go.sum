@@ -22,8 +22,8 @@ github.com/google/jsonschema-go v0.4.3 h1:/DBOLZTfDow7pe2GmaJNhltueGTtDKICi8V8p+
 github.com/google/jsonschema-go v0.4.3/go.mod h1:r5quNTdLOYEz95Ru18zA0ydNbBuYoo9tgaYcxEYhJVE=
 github.com/kode4food/argex v0.1.13 h1:RS6/ykS6WDeQiLlEYdHYXYg+mO65fwpU7dYrWpUs4xo=
 github.com/kode4food/argex v0.1.13/go.mod h1:JG0tTv5KE93koAXtOclwNu7KRS+wbuNV6HSu+topkWI=
-github.com/kode4food/argyll/engine v0.0.0-20261124113524-00b2ef03c42f h1:h0QK3MKtFywf5G7Q1q3cjEzvQV3zw13MfLVeqi6Sp9Y=
-github.com/kode4food/argyll/engine v0.0.0-20261124113524-00b2ef03c42f/go.mod h1:eLz08Qzb7W47w1ZtOuUQaO5H0+n+xiMQtximQTCZDsM=
+github.com/kode4food/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4 h1:BKjgmxYcrrQqJcRqcrs7z45iuo0ESHZn0+PzLbdkNUo=
+github.com/kode4food/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4/go.mod h1:xjW6g0UJ2UNny++BovKZyjn2imLbgEguxsFPlI9J06s=
 github.com/kode4food/caravan v0.0.0-20261110162553-22d42e0829c8 h1:Q2JSXKYvvC3Ne1JUjepfNavTp1dGKdi764LDyeXlOkI=
 github.com/kode4food/caravan v0.0.0-20261110162553-22d42e0829c8/go.mod h1:Tp+5ZCngBCAdnC25fcjuTCSiYYe5hyOQcuXM0NNUQdE=
 github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee h1:VCagisdenZ3Q0iSL0Ku5AOLr4g/GSYP7CwQJNm2G/mY=

@@ -9,8 +9,8 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/bedrock v1.75.0
 	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.0
 	github.com/kode4food/argex v0.1.13
-	github.com/kode4food/argyll/chat v0.0.0
-	github.com/kode4food/argyll/engine v0.0.0-20261124113524-00b2ef03c42f
+	github.com/kode4food/argyll/chat v0.0.0-20261202113523-76a9e1b5fba4
+	github.com/kode4food/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4
 	github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/openai/openai-go/v3 v3.106.0

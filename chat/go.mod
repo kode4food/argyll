@@ -3,7 +3,7 @@ module github.com/kode4food/argyll/chat
 go 1.27.0
 
 require (
-	github.com/kode4food/argyll/engine v0.0.0-20261124113524-00b2ef03c42f
+	github.com/kode4food/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4
 	github.com/stretchr/testify v1.12.1
 )
 
