@@ -8,6 +8,7 @@ interface ScriptEditorProps {
   value: string;
   onChange: (value: string) => void;
   completions?: readonly string[];
+  fieldSchemas?: Readonly<Record<string, unknown>>;
   readOnly?: boolean;
   language?: string;
   height?: string;
@@ -18,12 +19,16 @@ const ScriptEditor: React.FC<ScriptEditorProps> = ({
   value,
   onChange,
   completions,
+  fieldSchemas,
   readOnly = false,
   language = "lua",
   height = "100%",
   theme = "dark",
 }) => {
-  const extensions = useScriptExtensions(language, completions);
+  const extensions = useScriptExtensions(language, {
+    completions,
+    fieldSchemas,
+  });
 
   return (
     <div className={styles.editor}>

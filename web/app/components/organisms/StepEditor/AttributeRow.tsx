@@ -25,6 +25,7 @@ interface AttributeRowProps {
   compensatedInnerNames: Set<string>;
   flowInputOptions: FlowInputOption[];
   flowOutputOptions: string[];
+  nameSuggestions: readonly string[];
   usedInputMappings: Map<string, string>;
   usedOutputMappings: Map<string, string>;
   updateAttribute: (id: string, field: keyof Attribute, value: any) => void;
@@ -38,6 +39,7 @@ const AttributeRow: React.FC<AttributeRowProps> = ({
   compensatedInnerNames,
   flowInputOptions,
   flowOutputOptions,
+  nameSuggestions,
   usedInputMappings,
   usedOutputMappings,
   updateAttribute,
@@ -57,7 +59,6 @@ const AttributeRow: React.FC<AttributeRowProps> = ({
     roleClassName,
     canCollect,
     nameClass,
-    nameControlClass,
   } = useAttributeRow({ attr, handling, compensatedInnerNames });
 
   return (
@@ -101,8 +102,9 @@ const AttributeRow: React.FC<AttributeRowProps> = ({
         </SegmentedGroup>
         <AttributeNameControl
           name={attr.name}
-          className={nameControlClass}
+          className={nameClass}
           canCollect={canCollect}
+          suggestions={nameSuggestions}
           collect={attr.collect}
           forEach={attr.forEach}
           onNameChange={(name) => updateAttribute(attr.id, "name", name)}

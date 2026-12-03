@@ -38,6 +38,8 @@ const StepEditor: React.FC<StepEditorProps> = ({
     jsonDraft,
     setJsonDraft,
     predicateCompletions,
+    fieldSchemas,
+    nameSuggestions,
     flowPreview,
     flowInputOptions,
     flowOutputOptions,
@@ -106,6 +108,7 @@ const StepEditor: React.FC<StepEditorProps> = ({
                 attributes={form.attributes}
                 flowInputOptions={flowInputOptions}
                 flowOutputOptions={flowOutputOptions}
+                nameSuggestions={nameSuggestions}
                 removeAttribute={form.removeAttribute}
                 stepType={form.stepType}
                 handling={form.handling}
@@ -116,6 +119,7 @@ const StepEditor: React.FC<StepEditorProps> = ({
                 Icon={IconPredicate}
                 label={t("stepEditor.predicateLabel")}
                 completions={predicateCompletions}
+                fieldSchemas={fieldSchemas}
                 value={form.predicate}
                 onChange={form.setPredicate}
                 language={form.predicateLanguage}

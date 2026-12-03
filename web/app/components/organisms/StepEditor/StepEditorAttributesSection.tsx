@@ -13,6 +13,7 @@ interface StepEditorAttributesSectionProps {
   attributes: Attribute[];
   flowInputOptions: FlowInputOption[];
   flowOutputOptions: string[];
+  nameSuggestions?: readonly string[];
   removeAttribute: (id: string) => void;
   stepType: StepType;
   handling: Handling;
@@ -26,6 +27,7 @@ const StepEditorAttributesSection: React.FC<
   attributes,
   flowInputOptions,
   flowOutputOptions,
+  nameSuggestions = [],
   removeAttribute,
   stepType,
   handling,
@@ -104,6 +106,7 @@ const StepEditorAttributesSection: React.FC<
             compensatedInnerNames={compensatedInnerNames}
             flowInputOptions={flowInputOptions}
             flowOutputOptions={flowOutputOptions}
+            nameSuggestions={nameSuggestions}
             usedInputMappings={usedInputMappings}
             usedOutputMappings={usedOutputMappings}
             updateAttribute={updateAttribute}

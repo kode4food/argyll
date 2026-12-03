@@ -13,6 +13,7 @@ interface ScriptConfigEditorProps {
   value: string;
   onChange: (value: string) => void;
   completions?: readonly string[];
+  fieldSchemas?: Readonly<Record<string, unknown>>;
   language: string;
   onLanguageChange: (language: string) => void;
   readOnly?: boolean;
@@ -29,6 +30,7 @@ const ScriptConfigEditor: React.FC<ScriptConfigEditorProps> = ({
   value,
   onChange,
   completions,
+  fieldSchemas,
   language,
   onLanguageChange,
   readOnly = false,
@@ -67,6 +69,7 @@ const ScriptConfigEditor: React.FC<ScriptConfigEditorProps> = ({
           value={value}
           onChange={onChange}
           completions={completions}
+          fieldSchemas={fieldSchemas}
           language={language}
           readOnly={readOnly}
         />

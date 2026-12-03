@@ -105,7 +105,8 @@ export const useStepEditor = ({
     editorMode === "json" ? jsonDraft : getSerializedStepData();
   const isDirty =
     (isCreateMode && draft !== undefined) || currentData !== initialData;
-  const { predicateCompletions } = useAttributeCompletions(form.attributes);
+  const { predicateCompletions, fieldSchemas, nameSuggestions } =
+    useAttributeCompletions(form.attributes);
   const { flowPreview, flowInputOptions, flowOutputOptions } = useFlowPreview();
 
   const { dimensions, mounted } = useModalDimensions(diagramContainerRef);
@@ -159,6 +160,8 @@ export const useStepEditor = ({
     jsonDraft,
     setJsonDraft,
     predicateCompletions,
+    fieldSchemas,
+    nameSuggestions,
     flowPreview,
     flowInputOptions,
     flowOutputOptions,

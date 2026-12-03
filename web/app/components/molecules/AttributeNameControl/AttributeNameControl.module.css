@@ -2,17 +2,16 @@
   composes: iconBoxSm from "@/app/styles/components/icon.module.css";
 }
 
-.nameInputInline {
+/* the segmented group draws the face, so the combo box sits flat inside it */
+.nameCombo,
+.nameCombo:focus-within {
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0 0 0 10px;
   border: 0;
+  border-radius: 0;
   background-color: transparent;
-  color: var(--panel-text);
-  font-size: var(--text-xs);
-  font-family: inherit;
-  box-sizing: border-box;
+  box-shadow: none;
 }
 
 .collectIcon {

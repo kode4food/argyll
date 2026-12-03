@@ -32,7 +32,9 @@ const StepEditorTypeConfiguration: React.FC<
   StepEditorTypeConfigurationProps
 > = ({ form, steps, flowPreview }) => {
   const t = useT();
-  const { scriptCompletions } = useAttributeCompletions(form.attributes);
+  const { scriptCompletions, fieldSchemas } = useAttributeCompletions(
+    form.attributes
+  );
 
   switch (form.stepType) {
     case "script":
@@ -41,6 +43,7 @@ const StepEditorTypeConfiguration: React.FC<
           Icon={IconStepTypeScript}
           label={t("stepEditor.scriptLabel")}
           completions={scriptCompletions}
+          fieldSchemas={fieldSchemas}
           value={form.script}
           onChange={form.setScript}
           language={form.scriptLanguage}

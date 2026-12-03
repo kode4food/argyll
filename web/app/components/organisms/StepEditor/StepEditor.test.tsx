@@ -21,6 +21,7 @@ jest.mock("@/app/store/flowStore", () => ({
   useSpaces: () => spacesInStore,
   useSpaceSelection: () => ({}),
   useFeeds: () => [],
+  useSchemas: () => [],
 }));
 
 jest.mock("@/app/api", () => ({

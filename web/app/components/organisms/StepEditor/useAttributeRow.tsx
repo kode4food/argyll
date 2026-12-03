@@ -56,9 +56,6 @@ export const useAttributeRow = ({
   const nameClass = hasValueControl
     ? formStyles.argNameInputFixed
     : formStyles.argNameInput;
-  const nameControlClass = canCollect
-    ? nameClass
-    : `${formStyles.argInput} ${nameClass}`;
 
   return {
     isMappingExpanded,
@@ -73,6 +70,5 @@ export const useAttributeRow = ({
     roleClassName,
     canCollect,
     nameClass,
-    nameControlClass,
   };
 };

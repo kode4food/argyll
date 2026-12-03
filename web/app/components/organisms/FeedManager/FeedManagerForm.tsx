@@ -18,8 +18,14 @@ interface FeedManagerFormProps {
 const FeedManagerForm: React.FC<FeedManagerFormProps> = ({ editor }) => {
   const t = useT();
   const { draft, patchDraft } = editor;
-  const { watchedFeed, isIdLocked, outputs, completions, spaceOptions } =
-    useFeedManagerForm(editor);
+  const {
+    watchedFeed,
+    isIdLocked,
+    outputs,
+    completions,
+    fieldSchemas,
+    spaceOptions,
+  } = useFeedManagerForm(editor);
 
   return (
     <div className={styles.detail}>
@@ -103,6 +109,7 @@ const FeedManagerForm: React.FC<FeedManagerFormProps> = ({ editor }) => {
         Icon={IconFeed}
         label={t("feedManager.foldLabel")}
         completions={completions}
+        fieldSchemas={fieldSchemas}
         value={draft.fold.source}
         onChange={(script) => editor.patchFold({ source: script })}
         language={draft.fold.language}

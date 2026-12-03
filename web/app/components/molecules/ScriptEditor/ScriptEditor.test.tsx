@@ -48,6 +48,10 @@ jest.mock("@codemirror/view", () => ({
   },
 }));
 
+jest.mock("@codemirror/autocomplete", () => ({
+  completeFromList: jest.fn(),
+}));
+
 describe("ScriptEditor", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -160,7 +164,7 @@ describe("ScriptEditor", () => {
 
     const language = (StreamLanguage.define as jest.Mock).mock.results[0].value;
     expect(language.data.of).toHaveBeenCalledWith({
-      autocomplete: ["amount", "status"],
+      autocomplete: expect.any(Function),
     });
   });
 });

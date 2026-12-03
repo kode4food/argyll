@@ -1,10 +1,19 @@
-import { SCRIPT_LANGUAGE_ARGYLL, type Step } from "@/app/api";
+import { SCRIPT_LANGUAGE_ARGYLL, type Schema, type Step } from "@/app/api";
 
 interface AttributeCompletion {
   name: string;
   role: string;
   mappingName?: string;
+  collect?: string;
+  forEach?: boolean;
+  mappingScript?: string;
 }
+
+type JsonSchema = Record<string, unknown>;
+
+const TYPED_ROLES = new Set(["required", "optional", "const"]);
+const COLLECTED = new Set(["some", "all", "none"]);
+const SUBSCHEMA_KEYS = ["allOf", "anyOf", "oneOf"];
 
 // attribute names come from Step authors, so only the engine's own field
 // names are safe as bare dot segments
@@ -21,6 +30,9 @@ const path = (language: string, parts: string[]): string => {
     .join("")}`;
 };
 
+const completionName = (attr: AttributeCompletion): string =>
+  attr.mappingName?.trim() || attr.name.trim();
+
 export const stepAttributeCompletions = (
   attributes: AttributeCompletion[],
   includeOutputs: boolean
@@ -28,10 +40,103 @@ export const stepAttributeCompletions = (
   ...new Set(
     attributes
       .filter((attr) => includeOutputs || attr.role !== "output")
-      .map((attr) => attr.mappingName?.trim() || attr.name.trim())
+      .map(completionName)
       .filter(Boolean)
   ),
 ];
+
+// a script reads a typed input as its Schema describes only when it arrives
+// as one value: collected arrays and selector output have other shapes
+const readsSchemaValue = (attr: AttributeCompletion): boolean =>
+  TYPED_ROLES.has(attr.role) &&
+  !attr.mappingScript?.trim() &&
+  (attr.forEach || !COLLECTED.has(attr.collect ?? "first"));
+
+export const stepFieldSchemas = (
+  attributes: AttributeCompletion[],
+  schemas: Schema[]
+): Record<string, unknown> => {
+  const byName = new Map(schemas.map((s) => [s.name, s.schema]));
+  return Object.fromEntries(
+    attributes
+      .filter((attr) => readsSchemaValue(attr) && byName.has(attr.name.trim()))
+      .map((attr) => [completionName(attr), byName.get(attr.name.trim())])
+  );
+};
+
+export const namedFieldSchemas = (
+  names: string[],
+  schemas: Schema[]
+): Record<string, unknown> =>
+  Object.fromEntries(
+    schemas
+      .filter((schema) => names.includes(schema.name))
+      .map((schema) => [schema.name, schema.schema])
+  );
+
+const isSchema = (value: unknown): value is JsonSchema =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const decodePointer = (token: string): string =>
+  decodeURIComponent(token).replaceAll("~1", "/").replaceAll("~0", "~");
+
+// references resolve within the same document, as the engine requires
+const resolveRef = (root: unknown, ref: string): unknown =>
+  ref.startsWith("#")
+    ? ref
+        .slice(1)
+        .split("/")
+        .slice(1)
+        .map(decodePointer)
+        .reduce<unknown>(
+          (node, key) => (isSchema(node) ? node[key] : undefined),
+          root
+        )
+    : undefined;
+
+const branches = (
+  root: unknown,
+  node: unknown,
+  seen: Set<unknown>
+): JsonSchema[] => {
+  if (!isSchema(node) || seen.has(node)) return [];
+  seen.add(node);
+  const refs =
+    typeof node.$ref === "string"
+      ? branches(root, resolveRef(root, node.$ref), seen)
+      : [];
+  const subschemas = SUBSCHEMA_KEYS.flatMap((key) => {
+    const list = node[key];
+    return Array.isArray(list)
+      ? list.flatMap((sub) => branches(root, sub, seen))
+      : [];
+  });
+  return [node, ...refs, ...subschemas];
+};
+
+const propertiesOf = (root: unknown, node: unknown): JsonSchema[] =>
+  branches(root, node, new Set()).flatMap((branch) =>
+    isSchema(branch.properties) ? [branch.properties] : []
+  );
+
+export const schemaFields = (
+  root: unknown,
+  path: readonly string[]
+): string[] => {
+  const nodes = path.reduce<unknown[]>(
+    (curr, key) =>
+      curr.flatMap((node) =>
+        propertiesOf(root, node)
+          .map((props) => props[key])
+          .filter((prop) => prop !== undefined)
+      ),
+    [root]
+  );
+  const fields = nodes.flatMap((node) =>
+    propertiesOf(root, node).flatMap(Object.keys)
+  );
+  return [...new Set(fields)].filter((field) => ARGYLL_DOT_NAME.test(field));
+};
 
 export const spaceSelectorCompletions = (
   steps: Pick<Step, "attributes" | "tags">[],

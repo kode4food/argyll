@@ -1,6 +1,7 @@
 import React from "react";
 import { InputCollect } from "@/app/api";
 import CollectIcon from "@/app/components/atoms/CollectIcon";
+import ComboInput from "@/app/components/molecules/ComboInput";
 import SegmentedGroup from "@/app/components/molecules/SegmentedGroup";
 import InlineSelectDropdown from "@/app/components/molecules/InlineSelectDropdown";
 import { useT } from "@/app/i18n";
@@ -12,6 +13,7 @@ export interface AttributeNameControlProps {
   name: string;
   className: string;
   canCollect: boolean;
+  suggestions?: readonly string[];
   collect?: InputCollect;
   forEach?: boolean;
   onNameChange: (name: string) => void;
@@ -23,6 +25,7 @@ const AttributeNameControl: React.FC<AttributeNameControlProps> = ({
   name,
   className,
   canCollect,
+  suggestions = [],
   collect: rawCollect,
   forEach,
   onNameChange,
@@ -33,16 +36,17 @@ const AttributeNameControl: React.FC<AttributeNameControlProps> = ({
   const { collect, collectOptions, shouldShowForEach } =
     useAttributeNameControl(rawCollect, canCollect);
 
-  return canCollect ? (
+  return (
     <SegmentedGroup className={className}>
-      <input
-        type="text"
-        value={name}
-        onChange={(e) => onNameChange(e.target.value)}
+      <ComboInput
+        ariaLabel={t("stepEditor.attributeNamePlaceholder")}
+        className={styles.nameCombo}
+        onChange={onNameChange}
         placeholder={t("stepEditor.attributeNamePlaceholder")}
-        className={styles.nameInputInline}
+        suggestions={suggestions}
+        value={name}
       />
-      {shouldShowForEach && (
+      {canCollect && shouldShowForEach && (
         <InlineSelectDropdown
           ariaLabel={t("stepEditor.forEachSelect")}
           faceIcon={
@@ -68,24 +72,18 @@ const AttributeNameControl: React.FC<AttributeNameControlProps> = ({
           value={forEach ? "multi" : "single"}
         />
       )}
-      <InlineSelectDropdown
-        ariaLabel={t("stepEditor.collectSelect")}
-        faceIcon={
-          <CollectIcon collect={collect} className={styles.collectIcon} />
-        }
-        onChange={onCollectChange}
-        options={collectOptions}
-        value={collect}
-      />
+      {canCollect && (
+        <InlineSelectDropdown
+          ariaLabel={t("stepEditor.collectSelect")}
+          faceIcon={
+            <CollectIcon collect={collect} className={styles.collectIcon} />
+          }
+          onChange={onCollectChange}
+          options={collectOptions}
+          value={collect}
+        />
+      )}
     </SegmentedGroup>
-  ) : (
-    <input
-      type="text"
-      value={name}
-      onChange={(e) => onNameChange(e.target.value)}
-      placeholder={t("stepEditor.attributeNamePlaceholder")}
-      className={className}
-    />
   );
 };
 
