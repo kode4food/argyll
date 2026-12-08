@@ -1,15 +1,12 @@
 import React from "react";
 import type { Handling, StepType } from "@/app/api";
-import Tooltip from "@/app/components/atoms/Tooltip";
 import SegmentedGroup from "@/app/components/molecules/SegmentedGroup";
-import SchemaTooltipSection from "@/app/components/molecules/StepShared/SchemaTooltipSection";
+import SchemaInfo from "@/app/components/molecules/StepShared/SchemaInfo";
 import { useT } from "@/app/i18n";
-import { useAttributeSchema } from "@/app/store/flowStore";
 import {
   IconCompensate,
   IconExpandDown,
   IconExpandUp,
-  IconInfo,
   IconRemove,
 } from "@/utils/iconRegistry";
 import type { FlowInputOption } from "@/utils/flowPlanAttributeOptions";
@@ -64,7 +61,6 @@ const AttributeRow: React.FC<AttributeRowProps> = ({
     canCollect,
     nameClass,
   } = useAttributeRow({ attr, handling, compensatedInnerNames });
-  const schema = useAttributeSchema(attr.name);
 
   return (
     <div className={formStyles.attrRow}>
@@ -111,21 +107,11 @@ const AttributeRow: React.FC<AttributeRowProps> = ({
           canCollect={canCollect}
           suggestions={nameSuggestions}
           nameAdornment={
-            schema !== undefined && (
-              <Tooltip
-                trigger={
-                  <span
-                    className={formStyles.schemaInfoIcon}
-                    role="img"
-                    aria-label={t("schemaManager.schemaLabel")}
-                  >
-                    <IconInfo className={styles.iconSm} />
-                  </span>
-                }
-              >
-                <SchemaTooltipSection schema={schema} />
-              </Tooltip>
-            )
+            <SchemaInfo
+              name={attr.name}
+              className={formStyles.schemaInfoIcon}
+              iconClassName={styles.iconMd}
+            />
           }
           collect={attr.collect}
           forEach={attr.forEach}

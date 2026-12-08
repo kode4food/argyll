@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { useFlowStore } from "@/app/store/flowStore";
+import { t } from "@/app/testUtils/i18n";
 import Attributes from "./Attributes";
 import { Step, AttributeRole } from "@/app/api";
 
@@ -107,7 +108,7 @@ describe("Attributes", () => {
     expect(preview("total")).toBe("order-total");
   });
 
-  test("shows the schema of a typed attribute on hover", () => {
+  test("shows a schema info icon after a typed attribute name", () => {
     useFlowStore.setState({
       schemas: [{ name: "input1", schema: { type: "number" } }],
     });
@@ -127,6 +128,9 @@ describe("Attributes", () => {
 
     render(<Attributes step={step} />);
 
+    expect(
+      screen.getAllByRole("img", { name: t("schemaManager.schemaLabel") })
+    ).toHaveLength(1);
     expect(screen.getByText(/"type": "number"/)).toBeInTheDocument();
     useFlowStore.setState({ schemas: [] });
   });

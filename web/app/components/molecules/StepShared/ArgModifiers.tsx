@@ -1,11 +1,10 @@
 import React from "react";
 import { type ArgType } from "@/utils/iconRegistry";
 import { type AttributeModifier, getModifierTitleKey } from "@/utils/stepUtils";
-import { formatScriptForTooltip } from "@/utils/stepFooterUtils";
+import CodePreview from "@/app/components/atoms/CodePreview";
 import CollectIcon from "@/app/components/atoms/CollectIcon";
 import Tooltip from "@/app/components/atoms/Tooltip";
 import TooltipSection from "@/app/components/atoms/TooltipSection";
-import tooltipStyles from "@/app/components/atoms/TooltipSection/TooltipSection.module.css";
 import styles from "./StepAttributesSection.module.css";
 
 interface ArgModifiersProps {
@@ -27,9 +26,6 @@ const ArgModifiers: React.FC<ArgModifiersProps> = ({ modifiers, t }) => (
   <>
     {modifiers.map((mod, i) => {
       if (mod.kind === "match") {
-        const { preview, lineCount } = formatScriptForTooltip(
-          mod.script.source
-        );
         return (
           <Tooltip
             key={i}
@@ -44,14 +40,7 @@ const ArgModifiers: React.FC<ArgModifiersProps> = ({ modifiers, t }) => (
                 language: mod.script.language,
               })}
             >
-              <div className={tooltipStyles.valueCode}>
-                {preview}
-                {lineCount > 5 && (
-                  <div className={tooltipStyles.codeMore}>
-                    {t("stepPredicate.moreLines", { count: lineCount - 5 })}
-                  </div>
-                )}
-              </div>
+              <CodePreview code={mod.script.source} />
             </TooltipSection>
           </Tooltip>
         );

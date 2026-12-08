@@ -21,7 +21,7 @@ describe("SchemaTooltipSection", () => {
     expect(screen.getByText(/"field7": true/)).toBeInTheDocument();
     expect(screen.queryByText(/"field8": true/)).not.toBeInTheDocument();
     expect(
-      screen.getByText(t("stepPredicate.moreLines", { count: 34 }))
+      screen.getByText(t("codePreview.moreLines", { count: 34 }))
     ).toBeInTheDocument();
   });
 });

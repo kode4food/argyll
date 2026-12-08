@@ -7,9 +7,9 @@ import {
 } from "@/app/api";
 import { getHealthIconClass } from "@/utils/healthUtils";
 import HealthDot from "@/app/components/atoms/HealthDot";
+import CodePreview from "@/app/components/atoms/CodePreview";
 import TooltipSection from "@/app/components/atoms/TooltipSection";
 import styles from "@/app/components/molecules/StepShared/StepFooter.module.css";
-import { formatScriptForTooltip } from "@/utils/stepFooterUtils";
 import {
   IconCompensate,
   IconEndpoint,
@@ -19,7 +19,6 @@ import {
   flowGoalsText,
   stepDisplayInfo,
 } from "@/app/components/molecules/StepShared/stepDisplayInfo";
-import tooltipStyles from "@/app/components/atoms/TooltipSection/TooltipSection.module.css";
 import { useT } from "@/app/i18n";
 
 export interface FooterHealth {
@@ -59,11 +58,6 @@ export const useFooter = (
     const sections: React.ReactElement[] = [];
 
     if (step.type === "script" && step.script) {
-      const { preview, lineCount } = formatScriptForTooltip(
-        step.script.source,
-        5
-      );
-
       sections.push(
         <TooltipSection
           key="script"
@@ -71,14 +65,7 @@ export const useFooter = (
             language: step.script.language,
           })}
         >
-          <div className={tooltipStyles.valueCode}>
-            {preview}
-            {lineCount > 5 && (
-              <div className={tooltipStyles.codeMore}>
-                {t("overviewStep.moreLines", { count: lineCount - 5 })}
-              </div>
-            )}
-          </div>
+          <CodePreview code={step.script.source} />
         </TooltipSection>
       );
     } else if (goals) {

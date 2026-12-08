@@ -778,7 +778,7 @@ describe("Attributes", () => {
     ).toContain("flowStart");
   });
 
-  test("shows the schema of a typed attribute in its tooltip", () => {
+  test("shows a schema info icon after a typed attribute name", () => {
     useFlowStore.setState({
       schemas: [{ name: "input1", schema: { type: "string" } }],
     });
@@ -786,7 +786,9 @@ describe("Attributes", () => {
 
     render(<Attributes step={step} satisfiedArgs={new Set()} />);
 
-    expect(screen.getAllByTestId("tooltip")).toHaveLength(1);
+    expect(
+      screen.getAllByRole("img", { name: t("schemaManager.schemaLabel") })
+    ).toHaveLength(1);
     expect(screen.getByTestId("tooltip-content")).toHaveTextContent(
       '"type": "string"'
     );
