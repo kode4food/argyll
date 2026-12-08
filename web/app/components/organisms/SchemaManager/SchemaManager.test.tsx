@@ -31,8 +31,7 @@ const mockApi = api as jest.Mocked<typeof api>;
 
 const ORDER: Schema = {
   name: "urn:acme:billing/order",
-  description: "An order",
-  schema: { type: "object" },
+  schema: { description: "An order", type: "object" },
 };
 
 const STEPS: Step[] = [
@@ -43,6 +42,14 @@ const STEPS: Step[] = [
     attributes: {
       "urn:acme:billing/order": { role: AttributeRole.Required },
       amount: { role: AttributeRole.Output },
+    },
+  },
+  {
+    id: "place",
+    name: "Place",
+    type: "service",
+    attributes: {
+      "urn:acme:billing/order": { role: AttributeRole.Output },
     },
   },
   // A Step without Attributes arrives with null in their place
@@ -70,10 +77,27 @@ describe("SchemaManager", () => {
   const open = (onClose = jest.fn()) =>
     render(<SchemaManager isOpen onClose={onClose} />);
 
-  test("lists schemas", () => {
+  test("lists schemas with descriptions and declaring Steps", () => {
     open();
     expect(screen.getByText(ORDER.name)).toBeInTheDocument();
-    expect(screen.getByText("An order")).toBeInTheDocument();
+    expect(screen.getByText("(An order)")).toBeInTheDocument();
+    expect(screen.getByText("Place")).toHaveClass("tag");
+    expect(screen.getByText("Charge")).toHaveClass("tag");
+    expect(screen.getByText("Place").closest(".stepGroup")).toHaveTextContent(
+      t("schemaManager.producersLabel")
+    );
+    expect(screen.getByText("Charge").closest(".stepGroup")).toHaveTextContent(
+      t("schemaManager.consumersLabel")
+    );
+  });
+
+  test("lists only the Step groups a schema has", () => {
+    useFlowStore.setState({ steps: [STEPS[0]] });
+    open();
+    expect(screen.getByText("Charge")).toBeInTheDocument();
+    expect(
+      screen.queryByText(t("schemaManager.producersLabel"), { exact: false })
+    ).not.toBeInTheDocument();
   });
 
   test("shows empty state", () => {
@@ -82,7 +106,7 @@ describe("SchemaManager", () => {
     expect(screen.getByText(t("schemaManager.empty"))).toBeInTheDocument();
   });
 
-  test("views a schema with the Steps that declare its name", () => {
+  test("views a schema with the Steps that produce and consume it", () => {
     open();
     fireEvent.click(screen.getByText(ORDER.name));
 
@@ -91,11 +115,24 @@ describe("SchemaManager", () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText(t("schemaManager.nameLabel"))).toBeDisabled();
     expect(editor()).toHaveAttribute("data-language", "json");
-    expect(JSON.parse((editor() as HTMLTextAreaElement).value)).toEqual({
-      type: "object",
-    });
-    expect(screen.getByText("Charge")).toBeInTheDocument();
+    expect(JSON.parse((editor() as HTMLTextAreaElement).value)).toEqual(
+      ORDER.schema
+    );
+    expect(
+      screen.getByText(t("schemaManager.producersLabel")).parentElement
+    ).toHaveTextContent("Place");
+    expect(
+      screen.getByText(t("schemaManager.consumersLabel")).parentElement
+    ).toHaveTextContent("Charge");
     expect(button("schemaManager.save")).toBeDisabled();
+  });
+
+  test("marks Step groups without registered Steps", () => {
+    useFlowStore.setState({ steps: [] });
+    open();
+    fireEvent.click(screen.getByText(ORDER.name));
+
+    expect(screen.getAllByText(t("schemaManager.stepsNone"))).toHaveLength(2);
   });
 
   test("creates a schema", async () => {
@@ -142,7 +179,6 @@ describe("SchemaManager", () => {
     await waitFor(() =>
       expect(mockApi.updateSchema).toHaveBeenCalledWith({
         name: ORDER.name,
-        description: "An order",
         schema: { type: "object", required: ["id"] },
       })
     );

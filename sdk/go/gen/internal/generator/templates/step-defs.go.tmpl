@@ -3,6 +3,9 @@
 {{range .Steps -}}
 {
 Step: {{.Spec}},
+{{if .Schemas -}}
+Schemas: {{.Schemas}},
+{{end -}}
 Invoke: {{.Invoke}},
 {{if .Compensate -}}
 Compensate: {{.Compensate}},

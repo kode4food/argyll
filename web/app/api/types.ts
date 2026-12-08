@@ -379,7 +379,6 @@ export interface Feed {
 // typed, and every other name accepts any JSON value
 export interface Schema {
   name: string;
-  description?: string;
   schema: unknown;
 }
 

@@ -51,8 +51,8 @@
 /* Tagify draws its own control; the border and background belong to the
    field around it, so it only keeps the tags and the caret */
 .field :global(.tagify) {
-  --tag-bg: color-mix(in srgb, var(--color-info) 18%, transparent);
-  --tag-hover: color-mix(in srgb, var(--color-info) 28%, transparent);
+  --tag-bg: var(--tag-face-bg);
+  --tag-hover: var(--tag-face-hover-bg);
   --tag-text-color: var(--panel-text);
   /* Hovering the remove button tints the chip its own hover colour rather
      than Tagify's warning red */

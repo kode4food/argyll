@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"os"
 	"time"
@@ -28,6 +29,48 @@ func main() {
 }`
 
 	client := argyll.NewClient(argyllURL, 30*time.Second)
+
+	outputSchemas := []*api.Schema{
+		{
+			Name:   "formatted_text",
+			Schema: json.RawMessage(`{"type": "string"}`),
+		},
+		{
+			Name:   "subtotal",
+			Schema: json.RawMessage(`{"type": "number"}`),
+		},
+		{
+			Name:   "tax",
+			Schema: json.RawMessage(`{"type": "number"}`),
+		},
+		{
+			Name:   "shipping",
+			Schema: json.RawMessage(`{"type": "number"}`),
+		},
+		{
+			Name:   "total",
+			Schema: json.RawMessage(`{"type": "number"}`),
+		},
+		{
+			Name:   "eligible",
+			Schema: json.RawMessage(`{"type": "boolean"}`),
+		},
+		{
+			Name:   "reason",
+			Schema: json.RawMessage(`{"type": "string"}`),
+		},
+		{
+			Name:   "risk_level",
+			Schema: json.RawMessage(`{"enum": ["low", "medium", "high"]}`),
+		},
+	}
+	for _, sch := range outputSchemas {
+		if err := client.RegisterSchema(context.Background(), sch); err != nil {
+			slog.Error("Failed to register schema",
+				slog.String("name", string(sch.Name)), log.Error(err))
+			os.Exit(1)
+		}
+	}
 
 	err := client.NewStep().WithName("Text Formatter").WithID("text-formatter").
 		WithDescription("format text with a label").

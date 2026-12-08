@@ -1,6 +1,9 @@
 package main
 
 import (
+	"context"
+	_ "embed"
+	"encoding/json"
 	"log/slog"
 	"math/rand"
 	"os"
@@ -84,6 +87,9 @@ var inventoryDB = map[string]ProductInfo{
 
 const version = "dev"
 
+//go:embed product_info.schema.json
+var productInfoSchema string
+
 func main() {
 	argyllURL := argyll.EnvOr(argyll.EnvLookup{
 		Name:    "ARGYLL_URL",
@@ -95,7 +101,16 @@ func main() {
 
 	client := argyll.NewClient(argyllURL, 30*time.Second)
 
-	err := client.NewStep().WithName("Inventory Resolver").
+	err := client.RegisterSchema(context.Background(), &api.Schema{
+		Name:   "product_info",
+		Schema: json.RawMessage(productInfoSchema),
+	})
+	if err != nil {
+		slog.Error("Failed to register product_info schema", log.Error(err))
+		os.Exit(1)
+	}
+
+	err = client.NewStep().WithName("Inventory Resolver").
 		WithDescription(
 			"resolve product inventory details by product_id",
 		).

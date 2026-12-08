@@ -15,7 +15,7 @@ COPY sdk/go ./sdk/go
 
 # Copy example
 COPY examples/user-resolver/go.mod examples/user-resolver/go.sum* ./examples/user-resolver/
-COPY examples/user-resolver/main.go ./examples/user-resolver/
+COPY examples/user-resolver/main.go examples/user-resolver/*.schema.json ./examples/user-resolver/
 
 # Download dependencies
 WORKDIR /build/examples/user-resolver

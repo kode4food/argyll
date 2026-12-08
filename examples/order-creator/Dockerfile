@@ -15,7 +15,7 @@ COPY sdk/go ./sdk/go
 
 # Copy example
 COPY examples/order-creator/go.mod examples/order-creator/go.sum* ./examples/order-creator/
-COPY examples/order-creator/main.go ./examples/order-creator/
+COPY examples/order-creator/main.go examples/order-creator/*.schema.json ./examples/order-creator/
 
 # Download dependencies
 WORKDIR /build/examples/order-creator

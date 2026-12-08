@@ -1,0 +1,20 @@
+{
+	"description": "product details and stock levels",
+	"type": "object",
+	"properties": {
+		"product_id": {"type": "string"},
+		"name": {"type": "string"},
+		"price": {"type": "number"},
+		"available_stock": {"type": "integer"},
+		"reserved_stock": {"type": "integer"},
+		"minimum_order_qty": {"type": "integer"},
+		"maximum_order_qty": {"type": "integer"},
+		"category": {"type": "string"},
+		"shipping_weight_kg": {"type": "number"}
+	},
+	"required": [
+		"product_id", "name", "price", "available_stock", "reserved_stock",
+		"minimum_order_qty", "maximum_order_qty", "category",
+		"shipping_weight_kg"
+	]
+}

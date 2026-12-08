@@ -28,6 +28,8 @@ func Greet(args GreetArgs) GreetRes {
 
 Run `go generate ./...`, then serve the generated Steps with `gen.Serve(ctx, ArgyllServiceSteps()...)`.
 
+Each generated Step carries a JSON Schema for every output, built from the output's Go type. `gen.Serve` and `gen.Register` register those Schemas along with the Steps. A name that already has an equal Schema registers cleanly, and a different Schema stops registration with the conflict. Register a Schema by hand with `client.RegisterSchema`.
+
 Add `ctx argyll.StepContext` as the first parameter of a generated handler or compensator to read Work Item metadata. Only the remaining parameters describe Step inputs.
 
 Fields tagged `role:meta` or `role:feed` use the Attribute name as the metadata key or Feed ID. Use `key:` or `id:` to select a different source. For example, `OrderTotal int` with `argyll:"role:feed;id:daily-total"` reads the `daily-total` Feed as the `order_total` Attribute.

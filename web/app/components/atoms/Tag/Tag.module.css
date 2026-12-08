@@ -1,0 +1,8 @@
+/* The chip TagInput draws, for tags that only display */
+.tag {
+  display: inline-block;
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  background-color: var(--tag-face-bg);
+  border-radius: var(--radius-sm);
+  color: var(--panel-text);
+}

@@ -76,6 +76,8 @@
   --panel-border: var(--color-neutral-border);
   --panel-hover: color-mix(in srgb, var(--panel-text) 8%, transparent);
   --panel-hover-strong: color-mix(in srgb, var(--panel-text) 12%, transparent);
+  --tag-face-bg: color-mix(in srgb, var(--color-info) 18%, transparent);
+  --tag-face-hover-bg: color-mix(in srgb, var(--color-info) 28%, transparent);
   --control-face-bg: transparent;
 
   /* Status Colors */

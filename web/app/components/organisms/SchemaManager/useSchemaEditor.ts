@@ -7,7 +7,7 @@ import {
   emptyDraft,
   isDraftValid,
   SchemaDraft,
-  schemaConsumers,
+  schemaSteps,
   toDraft,
   toSchema,
 } from "./schemaManagerUtils";
@@ -33,8 +33,8 @@ export const useSchemaEditor = (onClose: () => void) => {
     return attributeNames(steps).filter((name) => !typed.has(name));
   }, [schemas, steps]);
 
-  const consumers = React.useMemo(
-    () => schemaConsumers(steps, draft.name.trim()),
+  const declaring = React.useMemo(
+    () => schemaSteps(steps, draft.name.trim()),
     [steps, draft.name]
   );
 
@@ -84,7 +84,7 @@ export const useSchemaEditor = (onClose: () => void) => {
 
   return {
     canSave: !isSaving && isDraftValid(draft) && isDirty,
-    consumers,
+    declaring,
     draft,
     editingName,
     error,
@@ -97,6 +97,7 @@ export const useSchemaEditor = (onClose: () => void) => {
     openEditor,
     patchDraft,
     schemas,
+    steps,
     untypedNames,
   };
 };

@@ -1,7 +1,8 @@
 """HTTP client for Argyll engine API."""
 
 import time
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
+from urllib.parse import quote
 
 import requests
 
@@ -91,44 +92,56 @@ class Client:
 
     def register_step(self, step: Step) -> None:
         """Register or update a step, retrying transient failures."""
-        for attempt in range(1, MAX_REGISTRATION_ATTEMPTS + 1):
-            try:
-                self._register_once(step)
-                return
-            except ClientError:
-                if attempt >= MAX_REGISTRATION_ATTEMPTS:
-                    raise
-                time.sleep(attempt * BACKOFF_MULTIPLIER_SECONDS)
+        self._retry(lambda: self._register_step_once(step))
 
-    def _register_once(self, step: Step) -> None:
+    def _register_step_once(self, step: Step) -> None:
         """Create a step registration, updating it on conflict."""
+        body = step.to_dict()
+        what = f"step {step.id}"
         try:
-            self._create_step(step)
+            self._send("POST", f"{self.base_url}/engine/steps", body, what)
         except ClientError as e:
             if e.status_code != 409:
                 raise
-            self._update_step(step)
+            url = f"{self.base_url}/engine/steps/{step.id}"
+            self._send("PUT", url, body, what)
 
-    def _create_step(self, step: Step) -> None:
-        """Create a step registration."""
-        url = f"{self.base_url}/engine/steps"
+    def register_schema(self, name: str, schema: Dict[str, Any]) -> None:
+        """Register the JSON Schema of an Attribute name, retrying transient
+        failures. An equal Schema already registered succeeds, and a
+        different one raises the conflict at once."""
+        url = f"{self.base_url}/engine/schemas"
+        body = {"name": name, "schema": schema}
+        self._retry(lambda: self._send("POST", url, body, f"schema {name}"))
+
+    def update_schema(self, name: str, schema: Dict[str, Any]) -> None:
+        """Replace the registered JSON Schema of an Attribute name, retrying
+        transient failures."""
+        url = f"{self.base_url}/engine/schemas/{quote(name, safe='')}"
+        body = {"name": name, "schema": schema}
+        self._retry(lambda: self._send("PUT", url, body, f"schema {name}"))
+
+    def _retry(self, send: Callable[[], None]) -> None:
+        """Retry send until it succeeds, raising a conflict as it arrives."""
+        for attempt in range(1, MAX_REGISTRATION_ATTEMPTS + 1):
+            try:
+                send()
+                return
+            except ClientError as e:
+                if e.status_code == 409 or attempt >= MAX_REGISTRATION_ATTEMPTS:
+                    raise
+                time.sleep(attempt * BACKOFF_MULTIPLIER_SECONDS)
+
+    def _send(
+        self, method: str, url: str, body: Dict[str, Any], what: str
+    ) -> None:
         try:
-            resp = self._request("POST", url, json=step.to_dict())
+            resp = self._request(method, url, json=body)
             resp.raise_for_status()
         except requests.RequestException as e:
             status = getattr(e.response, "status_code", None)
-            msg = f"Failed to register step {step.id}: {e}"
-            raise ClientError(msg, status_code=status) from e
-
-    def _update_step(self, step: Step) -> None:
-        """Update an existing step registration."""
-        url = f"{self.base_url}/engine/steps/{step.id}"
-        try:
-            resp = self._request("PUT", url, json=step.to_dict())
-            resp.raise_for_status()
-        except requests.RequestException as e:
-            status = getattr(e.response, "status_code", None)
-            msg = f"Failed to update step {step.id}: {e}"
+            action = "register" if method == "POST" else "update"
+            msg = f"Failed to {action} {what}: {e}"
             raise ClientError(msg, status_code=status) from e
 
     def new_step(self, name: str = "") -> "StepBuilder":

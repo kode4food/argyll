@@ -14,6 +14,7 @@ describe("ManagerListItem", () => {
     expect(
       screen.getByRole("button", { name: "Risk (risk) Risk steps" })
     ).toBeInTheDocument();
+    expect(screen.getByText("Risk")).toHaveClass("name");
   });
 
   test("keeps the description line when the description is empty", () => {

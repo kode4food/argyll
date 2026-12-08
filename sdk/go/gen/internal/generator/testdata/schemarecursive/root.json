@@ -1,0 +1,22 @@
+{
+	"$ref": "#/$defs/Node",
+	"$defs": {
+		"Node": {
+			"type": "object",
+			"properties": {
+				"name": {"type": "string"},
+				"children": {
+					"type": "array",
+					"items": {"$ref": "#/$defs/Node"}
+				},
+				"next": {
+					"anyOf": [
+						{"$ref": "#/$defs/Node"},
+						{"type": "null"}
+					]
+				}
+			},
+			"required": ["name", "children", "next"]
+		}
+	}
+}

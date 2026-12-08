@@ -107,6 +107,88 @@ func TestRegisterStepError(t *testing.T) {
 	assert.Error(t, err)
 }
 
+func TestRegisterSchemaCreated(t *testing.T) {
+	var got api.Schema
+	server := httptest.NewServer(http.HandlerFunc(
+		func(w http.ResponseWriter, r *http.Request) {
+			assert.Equal(t, "POST", r.Method)
+			assert.Equal(t, "/engine/schemas", r.URL.Path)
+			assert.NoError(t, json.NewDecoder(r.Body).Decode(&got))
+			w.WriteHeader(http.StatusCreated)
+		},
+	))
+	defer server.Close()
+
+	client := argyll.NewClient(server.URL, 5*time.Second)
+	err := client.RegisterSchema(context.Background(), &api.Schema{
+		Name:   "count",
+		Schema: json.RawMessage(`{"type":"integer"}`),
+	})
+
+	assert.NoError(t, err)
+	assert.Equal(t, api.Name("count"), got.Name)
+	assert.JSONEq(t, `{"type":"integer"}`, string(got.Schema))
+}
+
+func TestRegisterSchemaConflict(t *testing.T) {
+	var calls int
+	server := httptest.NewServer(http.HandlerFunc(
+		func(w http.ResponseWriter, _ *http.Request) {
+			calls++
+			w.WriteHeader(http.StatusConflict)
+		},
+	))
+	defer server.Close()
+
+	client := argyll.NewClient(server.URL, 5*time.Second)
+	err := client.RegisterSchema(context.Background(), &api.Schema{
+		Name:   "count",
+		Schema: json.RawMessage(`{"type":"integer"}`),
+	})
+
+	assert.ErrorIs(t, err, argyll.ErrRegisterSchema)
+	assert.Equal(t, 1, calls)
+}
+
+func TestUpdateSchema(t *testing.T) {
+	var calls []string
+	server := httptest.NewServer(http.HandlerFunc(
+		func(w http.ResponseWriter, r *http.Request) {
+			calls = append(calls, r.Method+" "+r.URL.EscapedPath())
+			w.WriteHeader(http.StatusOK)
+		},
+	))
+	defer server.Close()
+
+	client := argyll.NewClient(server.URL, 5*time.Second)
+	err := client.UpdateSchema(context.Background(), &api.Schema{
+		Name:   "urn:acme/count",
+		Schema: json.RawMessage(`{"type":"integer"}`),
+	})
+
+	assert.NoError(t, err)
+	assert.Equal(t, []string{"PUT /engine/schemas/urn:acme%2Fcount"}, calls)
+}
+
+func TestRegisterSchemaError(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	server := httptest.NewServer(http.HandlerFunc(
+		func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusInternalServerError)
+			cancel()
+		},
+	))
+	defer server.Close()
+
+	client := argyll.NewClient(server.URL, 5*time.Second)
+	err := client.RegisterSchema(ctx, &api.Schema{
+		Name:   "count",
+		Schema: json.RawMessage(`{"type":"integer"}`),
+	})
+
+	assert.ErrorIs(t, err, context.Canceled)
+}
+
 func TestStartSuccess(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {

@@ -5,20 +5,36 @@
   overflow: hidden;
 }
 
-.consumers {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
+.steps {
+  width: 100%;
+  border-collapse: collapse;
   font-size: var(--text-xs);
+}
+
+/* Flush left, in line with the field labels above */
+.steps th,
+.steps td {
+  padding: var(--spacing-xs) 0;
+  text-align: left;
+  vertical-align: middle;
   white-space: nowrap;
+}
+
+.steps th {
+  padding-right: var(--spacing-md);
+  width: 1%;
+  font-weight: normal;
+  opacity: var(--opacity-muted);
+}
+
+/* A zero max-width lets the cell take the remaining width and cut its tags
+   with an ellipsis, where an auto table would grow to fit them */
+.steps td {
+  max-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.consumer {
-  display: inline-block;
-  margin-right: var(--spacing-xs);
-  padding: 2px var(--spacing-sm);
-  background-color: var(--overlay-dark-30);
-  border-radius: var(--radius-md);
+.stepGroup + .stepGroup {
+  margin-left: var(--spacing-md);
 }

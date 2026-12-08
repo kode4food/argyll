@@ -11,11 +11,13 @@ import (
 	argyll "github.com/kode4food/argyll/sdk/go"
 )
 
-// StepDef is a generated step: its specification and the handlers serving it
+// StepDef is a generated step: its specification, the Schemas of its outputs, and the handlers
+// serving it
 type StepDef struct {
 	Invoke     http.HandlerFunc
 	Compensate http.HandlerFunc
 	Step       *api.Step
+	Schemas    []*api.Schema
 }
 
 // DefaultTimeout is the engine client timeout used while registering
@@ -43,10 +45,15 @@ func Serve(ctx context.Context, steps ...StepDef) error {
 	return server.ListenAndServe()
 }
 
-// Register registers the given steps with the engine, pointing them at the handlers served under
-// the base URL
+// Register registers the given steps and the Schemas of their outputs with the engine, pointing the
+// steps at the handlers served under the base URL
 func Register(ctx context.Context, client *argyll.Client, base string, steps ...StepDef) error {
 	for _, s := range steps {
+		for _, sch := range s.Schemas {
+			if err := client.RegisterSchema(ctx, sch); err != nil {
+				return err
+			}
+		}
 		if err := registerStep(ctx, client, base, s); err != nil {
 			return err
 		}

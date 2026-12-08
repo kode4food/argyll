@@ -1,0 +1,4 @@
+/* Inline, so a containing line that clips its overflow ends in an ellipsis */
+.list > * + * {
+  margin-left: var(--spacing-xs);
+}

@@ -1,5 +1,7 @@
 """Tests for Client and FlowClient."""
 
+import json
+
 import requests
 import responses
 
@@ -236,6 +238,21 @@ def test_register_step_update_error(monkeypatch):
 
 
 @responses.activate
+def test_update_schema():
+    responses.add(
+        responses.PUT,
+        "http://localhost:8080/engine/schemas/urn%3Aacme%2Fcount",
+        json={},
+        status=200,
+    )
+
+    Client().update_schema("urn:acme/count", {"type": "integer"})
+
+    body = json.loads(responses.calls[0].request.body)
+    assert body == {"name": "urn:acme/count", "schema": {"type": "integer"}}
+
+
+@responses.activate
 def test_register_step_retry(monkeypatch):
     import argyll.client as client_module
 
@@ -274,6 +291,59 @@ def test_register_step_retry(monkeypatch):
     client.register_step(step)
 
     assert len(responses.calls) == 3
+
+
+@responses.activate
+def test_register_schema():
+    responses.add(
+        responses.POST,
+        "http://localhost:8080/engine/schemas",
+        json={},
+        status=201,
+    )
+
+    Client().register_schema("count", {"type": "integer"})
+
+    assert len(responses.calls) == 1
+    body = json.loads(responses.calls[0].request.body)
+    assert body == {"name": "count", "schema": {"type": "integer"}}
+
+
+@responses.activate
+def test_register_schema_conflict():
+    responses.add(
+        responses.POST,
+        "http://localhost:8080/engine/schemas",
+        status=409,
+    )
+
+    try:
+        Client().register_schema("count", {"type": "integer"})
+        assert False, "Should have raised ClientError"
+    except ClientError as e:
+        assert e.status_code == 409
+
+    assert len(responses.calls) == 1
+
+
+@responses.activate
+def test_register_schema_error(monkeypatch):
+    import argyll.client as client_module
+
+    monkeypatch.setattr(client_module.time, "sleep", lambda _: None)
+    responses.add(
+        responses.POST,
+        "http://localhost:8080/engine/schemas",
+        status=400,
+    )
+
+    try:
+        Client().register_schema("count", {"type": "integer"})
+        assert False, "Should have raised ClientError"
+    except ClientError as e:
+        assert e.status_code == 400
+
+    assert len(responses.calls) == 5
 
 
 def test_new_step():

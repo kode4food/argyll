@@ -1,0 +1,24 @@
+{
+	"description": "validated order with calculated totals",
+	"type": "object",
+	"properties": {
+		"id": {"type": "string"},
+		"user_id": {"type": "string"},
+		"product_id": {"type": "string"},
+		"quantity": {"type": "integer"},
+		"unit_price": {"type": "number"},
+		"total_amount": {"type": "number"},
+		"shipping_cost": {"type": "number"},
+		"tax": {"type": "number"},
+		"grand_total": {"type": "number"},
+		"status": {"type": "string"},
+		"payment_method": {"type": "string"},
+		"shipping_method": {"type": "string"},
+		"created_at": {"type": "string"}
+	},
+	"required": [
+		"id", "user_id", "product_id", "quantity", "unit_price",
+		"total_amount", "shipping_cost", "tax", "grand_total", "status",
+		"payment_method", "shipping_method", "created_at"
+	]
+}

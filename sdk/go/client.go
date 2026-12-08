@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -42,17 +43,20 @@ type (
 const (
 	DefaultStepPort = 8081
 
-	routeSteps = "/engine/steps"
-	routeFlows = "/engine/flows"
+	routeSteps   = "/engine/steps"
+	routeFlows   = "/engine/flows"
+	routeSchemas = "/engine/schemas"
 )
 
 var (
-	ErrRegisterStep  = errors.New("failed to register step")
-	ErrUpdateStep    = errors.New("failed to update step")
-	ErrListSteps     = errors.New("failed to list steps")
-	ErrStartFlow     = errors.New("failed to start flow")
-	ErrGetFlow       = errors.New("failed to get flow")
-	ErrGetFlowStatus = errors.New("failed to get flow status")
+	ErrRegisterStep   = errors.New("failed to register step")
+	ErrUpdateStep     = errors.New("failed to update step")
+	ErrRegisterSchema = errors.New("failed to register schema")
+	ErrUpdateSchema   = errors.New("failed to update schema")
+	ErrListSteps      = errors.New("failed to list steps")
+	ErrStartFlow      = errors.New("failed to start flow")
+	ErrGetFlow        = errors.New("failed to get flow")
+	ErrGetFlowStatus  = errors.New("failed to get flow status")
 )
 
 // NewClient creates an engine client using service credentials from the environment
@@ -137,24 +141,54 @@ func (c *FlowClient) FlowID() api.FlowID {
 // RegisterStep registers a step, updating an existing registration on conflict and retrying
 // transient failures
 func (c *Client) RegisterStep(ctx context.Context, st *api.Step) error {
-	for attempt := 1; attempt <= MaxRegistrationAttempts; attempt++ {
+	return retryRegistration(ctx, ErrStepRegistration, func() error {
 		err := c.createStep(ctx, st)
-		if isRegisterConflict(err) {
+		if isConflict(err) {
 			err = c.updateStep(ctx, st)
 		}
-		if err == nil {
-			return nil
-		}
-		if attempt >= MaxRegistrationAttempts {
-			continue
-		}
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(time.Duration(attempt) * BackoffMultiplier):
-		}
+		return err
+	})
+}
+
+// RegisterSchema registers the Schema of an Attribute name, retrying transient failures. An equal
+// Schema already registered succeeds, and a different one returns the conflict at once
+func (c *Client) RegisterSchema(ctx context.Context, sch *api.Schema) error {
+	return retryRegistration(ctx, ErrSchemaRegistration, func() error {
+		return c.createSchema(ctx, sch)
+	})
+}
+
+// UpdateSchema replaces the registered Schema of an Attribute name, retrying transient failures
+func (c *Client) UpdateSchema(ctx context.Context, sch *api.Schema) error {
+	return retryRegistration(ctx, ErrSchemaRegistration, func() error {
+		return c.updateSchema(ctx, sch)
+	})
+}
+
+func (c *Client) createSchema(ctx context.Context, sch *api.Schema) error {
+	if err := sch.Validate(); err != nil {
+		return err
 	}
-	return fmt.Errorf("%w: %d attempts", ErrStepRegistration, MaxRegistrationAttempts)
+	return c.doHTTPRequest(ctx, httpRequest{
+		Method:    "POST",
+		URL:       c.url(routeSchemas),
+		Body:      sch,
+		ErrorType: ErrRegisterSchema,
+		Accepted:  []int{http.StatusOK, http.StatusCreated},
+	})
+}
+
+func (c *Client) updateSchema(ctx context.Context, sch *api.Schema) error {
+	if err := sch.Validate(); err != nil {
+		return err
+	}
+	return c.doHTTPRequest(ctx, httpRequest{
+		Method:    "PUT",
+		URL:       c.url("%s/%s", routeSchemas, url.PathEscape(string(sch.Name))),
+		Body:      sch,
+		ErrorType: ErrUpdateSchema,
+		Accepted:  []int{http.StatusOK},
+	})
 }
 
 func (c *Client) updateStep(ctx context.Context, st *api.Step) error {
@@ -239,7 +273,25 @@ func (c *Client) doHTTPRequest(ctx context.Context, req httpRequest) error {
 	return fmt.Errorf("%w: status %d, body: %s", req.ErrorType, resp.StatusCode, string(respBody))
 }
 
-func isRegisterConflict(err error) bool {
-	return errors.Is(err, ErrRegisterStep) &&
-		strings.Contains(err.Error(), "status 409")
+// retryRegistration retries until register succeeds, returning a conflict as it arrives
+func retryRegistration(ctx context.Context, failure error, register func() error) error {
+	for attempt := 1; attempt <= MaxRegistrationAttempts; attempt++ {
+		err := register()
+		if err == nil || isConflict(err) {
+			return err
+		}
+		if attempt >= MaxRegistrationAttempts {
+			continue
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Duration(attempt) * BackoffMultiplier):
+		}
+	}
+	return fmt.Errorf("%w: %d attempts", failure, MaxRegistrationAttempts)
+}
+
+func isConflict(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "status 409")
 }

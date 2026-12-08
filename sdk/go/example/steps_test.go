@@ -238,9 +238,11 @@ func registerSteps(t *testing.T, steps ...gen.StepDef) map[api.StepID]*api.Step 
 	registered := make(chan *api.Step, len(steps))
 	engine := httptest.NewServer(http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
-			var st api.Step
-			assert.NoError(t, json.NewDecoder(r.Body).Decode(&st))
-			registered <- &st
+			if r.URL.Path == "/engine/steps" {
+				var st api.Step
+				assert.NoError(t, json.NewDecoder(r.Body).Decode(&st))
+				registered <- &st
+			}
 			w.WriteHeader(http.StatusCreated)
 		}))
 	defer engine.Close()

@@ -17,6 +17,7 @@ import (
 type (
 	stepModel struct {
 		spec       *api.Step
+		schemas    []*api.Schema
 		invoke     string
 		compensate string
 		embedType  string
@@ -48,6 +49,7 @@ type (
 		function    *ast.FuncDecl
 		declaration stepDecl
 		attributes  api.AttributeSpecs
+		schemas     []*api.Schema
 		invoke      string
 		compensate  string
 	}
@@ -309,6 +311,7 @@ func (g *pkgGen) model(config *stepModelConfig) (stepModel, error) {
 	}
 	return stepModel{
 		spec:       spec,
+		schemas:    config.schemas,
 		invoke:     config.invoke,
 		compensate: config.compensate,
 	}, nil
@@ -340,6 +343,10 @@ func (g *pkgGen) stepFor(fn *ast.FuncDecl, sig *types.Signature, decl stepDecl) 
 	outCodec, outAttrs, err := g.contract(fn, res, true)
 	if err != nil {
 		return stepModel{}, err
+	}
+	schemas, err := g.fieldOutputSchemas(res)
+	if err != nil {
+		return stepModel{}, g.errorAt(fn, "%w", err)
 	}
 
 	body := syncBody(syncBodyArgs{
@@ -373,6 +380,7 @@ func (g *pkgGen) stepFor(fn *ast.FuncDecl, sig *types.Signature, decl stepDecl) 
 		function:    fn,
 		declaration: decl,
 		attributes:  attrs,
+		schemas:     schemas,
 		invoke: syncHandler(syncHandlerArgs{
 			Adapter:     g.dialect.invoke,
 			ContextType: ctxType,
@@ -425,6 +433,10 @@ func (g *pkgGen) wrapFor(fn *ast.FuncDecl, sig *types.Signature, decl stepDecl) 
 	if err != nil {
 		return stepModel{}, g.errorAt(fn, "%w", err)
 	}
+	schemas, err := g.outputSchemas(names.outputs, res)
+	if err != nil {
+		return stepModel{}, g.errorAt(fn, "%w", err)
+	}
 	compFields := namedCompFields(names.inputs, inTypes, inAttrs)
 	outFields := namedCompFields(names.outputs, res, outAttrs)
 	compFields = append(compFields, outFields...)
@@ -447,6 +459,7 @@ func (g *pkgGen) wrapFor(fn *ast.FuncDecl, sig *types.Signature, decl stepDecl) 
 		function:    fn,
 		declaration: decl,
 		attributes:  attrs,
+		schemas:     schemas,
 		invoke: syncHandler(syncHandlerArgs{
 			Adapter:     g.dialect.invoke,
 			ContextType: ctxType,

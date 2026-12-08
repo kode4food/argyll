@@ -2,6 +2,7 @@ package gen_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -51,6 +52,48 @@ func TestRegisterConflict(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, 1, posts)
 	assert.Equal(t, 1, puts)
+}
+
+func TestRegisterSchemas(t *testing.T) {
+	var calls []string
+	engine := httptest.NewServer(http.HandlerFunc(
+		func(w http.ResponseWriter, r *http.Request) {
+			calls = append(calls, r.Method+" "+r.URL.Path)
+			w.WriteHeader(http.StatusCreated)
+		}))
+	defer engine.Close()
+
+	st := sumStep()
+	st.Schemas = []*api.Schema{{
+		Name:   "total",
+		Schema: json.RawMessage(`{"type":"integer"}`),
+	}}
+	client := argyll.NewClient(engine.URL, time.Second)
+	err := gen.Register(context.Background(), client, "http://host:1", st)
+	assert.NoError(t, err)
+	assert.Equal(t, []string{
+		"POST /engine/schemas",
+		"POST /engine/steps",
+	}, calls)
+}
+
+func TestRegisterSchemaFailure(t *testing.T) {
+	engine := httptest.NewServer(http.HandlerFunc(
+		func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusInternalServerError)
+		}))
+	defer engine.Close()
+
+	st := sumStep()
+	st.Schemas = []*api.Schema{{
+		Name:   "total",
+		Schema: json.RawMessage(`{"type":"integer"}`),
+	}}
+	client := argyll.NewClient(engine.URL, time.Second)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	err := gen.Register(ctx, client, "http://host:1", st)
+	assert.Error(t, err)
 }
 
 func TestServeFailure(t *testing.T) {

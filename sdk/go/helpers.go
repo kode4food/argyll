@@ -34,8 +34,9 @@ const (
 )
 
 var (
-	ErrStepRegistration = errors.New("failed to register step after retries")
-	ErrHandlerPanic     = errors.New("step handler panicked")
+	ErrStepRegistration   = errors.New("failed to register step after retries")
+	ErrSchemaRegistration = errors.New("failed to register schema after retries")
+	ErrHandlerPanic       = errors.New("step handler panicked")
 )
 
 // LocalStepAddr reads step server address from STEP_HOSTNAME and STEP_PORT environment variables

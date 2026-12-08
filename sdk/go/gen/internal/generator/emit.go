@@ -35,6 +35,7 @@ type (
 	sourceStep struct {
 		ID         string
 		Spec       string
+		Schemas    string
 		Invoke     string
 		Compensate string
 	}
@@ -231,6 +232,22 @@ func Steps(pkg *packages.Package) ([]*api.Step, error) {
 	return res, nil
 }
 
+// Schemas returns the output Schemas a package's steps declare, keyed by Attribute name, the
+// values Render writes as literals into its generated source
+func Schemas(pkg *packages.Package) (api.Schemas, error) {
+	g := newPkgGen(pkg, serviceDialect)
+	if _, err := g.collect(); err != nil {
+		return nil, err
+	}
+	res := api.Schemas{}
+	for _, s := range g.steps {
+		for _, sch := range s.schemas {
+			res[sch.Name] = sch
+		}
+	}
+	return res, nil
+}
+
 func newPkgGen(pkg *packages.Package, d dialect) *pkgGen {
 	return &pkgGen{
 		pkg:        pkg,
@@ -283,6 +300,13 @@ func (g *pkgGen) serviceSteps(logging bool) ([]sourceStep, error) {
 		if err != nil {
 			return nil, err
 		}
+		schemas, err := GoLiteral(s.schemas)
+		if err != nil {
+			return nil, err
+		}
+		if len(s.schemas) == 0 {
+			schemas = ""
+		}
 		invoke := s.invoke
 		compensate := s.compensate
 		if logging {
@@ -291,6 +315,7 @@ func (g *pkgGen) serviceSteps(logging bool) ([]sourceStep, error) {
 		}
 		res = append(res, sourceStep{
 			Spec:       spec,
+			Schemas:    schemas,
 			Invoke:     invoke,
 			Compensate: compensate,
 		})

@@ -31,6 +31,11 @@
   white-space: nowrap;
 }
 
+.name {
+  font-weight: var(--font-bold);
+}
+
+/* A colour, so content that sets its own colour keeps it */
 .muted {
-  opacity: var(--opacity-muted);
+  color: var(--panel-text-muted);
 }

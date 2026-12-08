@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"reflect"
@@ -14,6 +15,9 @@ var (
 	ErrUnsupportedGo = errors.New("no Go literal for kind")
 )
 
+// a JSON document reads as its text rather than as the bytes that hold it
+var rawMessageType = reflect.TypeFor[json.RawMessage]()
+
 // GoLiteral renders a value as the Go expression that rebuilds it, leaving out the zero and
 // unexported fields a literal already defaults
 func GoLiteral(v any) (string, error) {
@@ -21,6 +25,9 @@ func GoLiteral(v any) (string, error) {
 }
 
 func literalOf(v reflect.Value) (string, error) {
+	if v.IsValid() && v.Type() == rawMessageType {
+		return "json.RawMessage(" + textLiteral(string(v.Bytes())) + ")", nil
+	}
 	switch v.Kind() {
 	case reflect.Pointer:
 		if v.IsNil() {
@@ -48,6 +55,14 @@ func literalOf(v reflect.Value) (string, error) {
 	default:
 		return "", fmt.Errorf("%w: %s", ErrUnsupportedGo, v.Kind())
 	}
+}
+
+// textLiteral prefers a raw string, which keeps the quotes of a JSON document readable
+func textLiteral(s string) string {
+	if strconv.CanBackquote(s) {
+		return "`" + s + "`"
+	}
+	return strconv.Quote(s)
 }
 
 // an empty name renders the braces alone, for an element whose type the composite around it states

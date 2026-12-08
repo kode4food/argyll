@@ -12,9 +12,8 @@ type (
 	// Schema is the JSON Schema registered for an Attribute name. Names with a Schema are
 	// typed, and every other name accepts any JSON value
 	Schema struct {
-		Name        Name            `json:"name"`
-		Description string          `json:"description,omitempty"`
-		Schema      json.RawMessage `json:"schema"`
+		Name   Name            `json:"name"`
+		Schema json.RawMessage `json:"schema"`
 	}
 
 	// Schemas contains the registered schemas by Attribute name
@@ -53,7 +52,7 @@ func (s *Schema) Sanitized() *Schema {
 // Equal returns true if two definitions are equal, comparing schemas as JSON values with their
 // numbers spelled exactly
 func (s *Schema) Equal(other *Schema) bool {
-	if s.Name != other.Name || s.Description != other.Description {
+	if s.Name != other.Name {
 		return false
 	}
 	a, err := decodeExact(s.Schema)

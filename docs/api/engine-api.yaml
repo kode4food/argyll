@@ -2901,8 +2901,6 @@ components:
           type: string
           description: Attribute name, spelled exactly as Steps declare it
           example: "urn:acme:billing/count"
-        description:
-          type: string
         schema:
           type: object
           description: |

@@ -4,7 +4,7 @@ import styles from "./ManagerListItem.module.css";
 export interface ManagerListItemProps {
   name: string;
   id?: string;
-  description?: string;
+  description?: React.ReactNode;
   onClick: () => void;
   className?: string;
   children?: React.ReactNode;
@@ -25,7 +25,7 @@ const ManagerListItem: React.FC<ManagerListItemProps> = ({
   >
     <span className={styles.label}>
       <span>
-        {name}
+        <span className={styles.name}>{name}</span>
         {id && (
           <>
             {" "}

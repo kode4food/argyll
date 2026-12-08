@@ -1,6 +1,9 @@
 package main
 
 import (
+	"context"
+	_ "embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -38,6 +41,9 @@ type (
 
 const version = "dev"
 
+//go:embed order.schema.json
+var orderSchema string
+
 var orders sync.Map
 
 func main() {
@@ -51,7 +57,16 @@ func main() {
 
 	client := argyll.NewClient(argyllURL, 30*time.Second)
 
-	err := client.NewStep().WithName("Order Creator").
+	err := client.RegisterSchema(context.Background(), &api.Schema{
+		Name:   "order",
+		Schema: json.RawMessage(orderSchema),
+	})
+	if err != nil {
+		slog.Error("Failed to register order schema", log.Error(err))
+		os.Exit(1)
+	}
+
+	err = client.NewStep().WithName("Order Creator").
 		WithDescription("create order records and validate business rules").
 		WithTags(
 			"domain:orders", "capability:create", "example", "demo:checkout",

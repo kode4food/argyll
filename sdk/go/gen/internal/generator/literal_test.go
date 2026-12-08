@@ -1,6 +1,7 @@
 package generator_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -51,6 +52,14 @@ func TestGoLiteral(t *testing.T) {
 		"float32": {
 			value: float32(0.25),
 			want:  "0.25",
+		},
+		"json document": {
+			value: json.RawMessage(`{"type":"string"}`),
+			want:  "json.RawMessage(`{\"type\":\"string\"}`)",
+		},
+		"json document with backquote": {
+			value: json.RawMessage("{\"const\":\"`\"}"),
+			want:  "json.RawMessage(\"{\\\"const\\\":\\\"`\\\"}\")",
 		},
 		"named string": {
 			value: api.StepID("greet"),

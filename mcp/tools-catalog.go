@@ -33,9 +33,8 @@ type (
 	}
 
 	schemaInput struct {
-		Schema      map[string]any `json:"schema" jsonschema:"JSON Schema 2020-12 document"`
-		Name        api.Name       `json:"name" jsonschema:"Attribute name as Steps declare it"`
-		Description string         `json:"description,omitempty" jsonschema:"What the values mean"`
+		Schema map[string]any `json:"schema" jsonschema:"JSON Schema 2020-12 document"`
+		Name   api.Name       `json:"name" jsonschema:"Attribute name as Steps declare it"`
 	}
 )
 

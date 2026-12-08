@@ -4,7 +4,8 @@ import {
   emptyDraft,
   isDraftValid,
   parseSchema,
-  schemaConsumers,
+  schemaDescription,
+  schemaSteps,
   toDraft,
   toSchema,
 } from "./schemaManagerUtils";
@@ -24,6 +25,12 @@ const STEPS: Step[] = [
       amount: { role: AttributeRole.Output },
       order: { role: AttributeRole.Required },
     },
+  },
+  {
+    id: "tally",
+    name: "Tally",
+    type: "service",
+    attributes: { order: { role: AttributeRole.Metric } },
   },
 ];
 
@@ -49,21 +56,38 @@ describe("schemaManagerUtils", () => {
   test("round-trips a schema through a draft", () => {
     const schema = {
       name: "order",
-      description: "An order",
       schema: { type: "object" },
     };
     expect(toSchema(toDraft(schema))).toEqual(schema);
-    expect(
-      toSchema({ name: " order ", description: " ", schema: "true" })
-    ).toEqual({ name: "order", schema: true });
+    expect(toSchema({ name: " order ", schema: "true" })).toEqual({
+      name: "order",
+      schema: true,
+    });
+  });
+
+  test("reads a text description from a schema", () => {
+    expect(schemaDescription({ description: "An order" })).toBe("An order");
+    expect(schemaDescription({ description: 3 })).toBeUndefined();
+    expect(schemaDescription({ type: "object" })).toBeUndefined();
+    expect(schemaDescription(true)).toBeUndefined();
+    expect(schemaDescription(null)).toBeUndefined();
   });
 
   test("collects declared names and their Steps", () => {
     expect(attributeNames(STEPS)).toEqual(["amount", "order"]);
-    expect(schemaConsumers(STEPS, "order").map((s) => s.id)).toEqual([
-      "charge",
-      "notify",
-    ]);
-    expect(schemaConsumers(STEPS, "missing")).toEqual([]);
+  });
+
+  test("splits declaring Steps into producers and consumers", () => {
+    const ids = (steps: Step[]) => steps.map((s) => s.id);
+    const order = schemaSteps(STEPS, "order");
+    expect(ids(order.producers)).toEqual(["tally"]);
+    expect(ids(order.consumers)).toEqual(["charge", "notify"]);
+    const amount = schemaSteps(STEPS, "amount");
+    expect(ids(amount.producers)).toEqual(["charge"]);
+    expect(amount.consumers).toEqual([]);
+    expect(schemaSteps(STEPS, "missing")).toEqual({
+      producers: [],
+      consumers: [],
+    });
   });
 });

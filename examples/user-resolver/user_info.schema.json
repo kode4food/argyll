@@ -1,0 +1,17 @@
+{
+	"description": "customer profile",
+	"type": "object",
+	"properties": {
+		"id": {"type": "string"},
+		"name": {"type": "string"},
+		"email": {"type": "string"},
+		"account_type": {"type": "string"},
+		"credit_limit": {"type": "number"},
+		"member_since": {"type": "string"},
+		"preferred_method": {"type": "string"}
+	},
+	"required": [
+		"id", "name", "email", "account_type",
+		"credit_limit", "member_since", "preferred_method"
+	]
+}

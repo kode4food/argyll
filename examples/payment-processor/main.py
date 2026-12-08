@@ -17,6 +17,25 @@ payments = {}
 refunds = set()
 payments_lock = threading.Lock()
 
+PAYMENT_RESULT_SCHEMA = {
+    "description": "completed payment",
+    "type": "object",
+    "properties": {
+        "order_id": {"type": "string"},
+        "amount": {"type": "number"},
+        "status": {"type": "string"},
+        "payment_id": {"type": "string"},
+        "processed_at": {"type": "string"},
+    },
+    "required": [
+        "order_id",
+        "amount",
+        "status",
+        "payment_id",
+        "processed_at",
+    ],
+}
+
 
 def handle_payment(ctx: StepContext, args: dict) -> dict:
     """Process payment asynchronously."""
@@ -146,6 +165,7 @@ def refund_payment(ctx: StepContext, args: dict) -> None:
 
 
 if __name__ == "__main__":
+    client.register_schema("payment_result", PAYMENT_RESULT_SCHEMA)
     client.new_step().with_name("Payment Processor") \
         .with_description("process payment asynchronously") \
         .with_tags(

@@ -1,6 +1,9 @@
 package main
 
 import (
+	"context"
+	_ "embed"
+	"encoding/json"
 	"log/slog"
 	"math/rand"
 	"os"
@@ -54,6 +57,9 @@ var userDatabase = map[string]UserInfo{
 
 const version = "dev"
 
+//go:embed user_info.schema.json
+var userInfoSchema string
+
 func main() {
 	argyllURL := argyll.EnvOr(argyll.EnvLookup{
 		Name:    "ARGYLL_URL",
@@ -65,7 +71,16 @@ func main() {
 
 	client := argyll.NewClient(argyllURL, 30*time.Second)
 
-	err := client.NewStep().WithName("User Resolver").
+	err := client.RegisterSchema(context.Background(), &api.Schema{
+		Name:   "user_info",
+		Schema: json.RawMessage(userInfoSchema),
+	})
+	if err != nil {
+		slog.Error("Failed to register user_info schema", log.Error(err))
+		os.Exit(1)
+	}
+
+	err = client.NewStep().WithName("User Resolver").
 		WithDescription("resolve user profile by user_id").
 		WithTags(
 			"domain:users", "capability:lookup", "example", "demo:checkout",

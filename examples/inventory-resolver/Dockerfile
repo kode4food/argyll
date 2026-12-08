@@ -15,7 +15,7 @@ COPY sdk/go ./sdk/go
 
 # Copy example
 COPY examples/inventory-resolver/go.mod examples/inventory-resolver/go.sum* ./examples/inventory-resolver/
-COPY examples/inventory-resolver/main.go ./examples/inventory-resolver/
+COPY examples/inventory-resolver/main.go examples/inventory-resolver/*.schema.json ./examples/inventory-resolver/
 
 # Download dependencies
 WORKDIR /build/examples/inventory-resolver
