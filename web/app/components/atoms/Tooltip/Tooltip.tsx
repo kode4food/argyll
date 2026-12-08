@@ -46,6 +46,7 @@ const Tooltip: React.FC<TooltipProps> = ({ trigger, children }) => {
       <div
         ref={containerRef}
         className={styles.container}
+        title=""
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >

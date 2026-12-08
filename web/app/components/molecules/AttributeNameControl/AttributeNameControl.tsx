@@ -14,7 +14,6 @@ export interface AttributeNameControlProps {
   className: string;
   canCollect: boolean;
   suggestions?: readonly string[];
-  // Shown inside the name field, after the name
   nameAdornment?: React.ReactNode;
   collect?: InputCollect;
   forEach?: boolean;

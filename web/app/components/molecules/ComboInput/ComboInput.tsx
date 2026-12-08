@@ -5,7 +5,6 @@ import styles from "./ComboInput.module.css";
 import { useComboInput } from "./useComboInput";
 
 export interface ComboInputProps {
-  // Shown inside the field, after the text
   adornment?: React.ReactNode;
   ariaLabel?: string;
   className?: string;

@@ -18,6 +18,21 @@ describe("Tooltip", () => {
     expect(screen.getByText("Hover me")).toBeInTheDocument();
   });
 
+  test("hides an ancestor's native title over its trigger", () => {
+    render(
+      <div title="ancestor hint">
+        <Tooltip trigger={<button>Hover me</button>}>
+          <div>Tooltip content</div>
+        </Tooltip>
+      </div>
+    );
+
+    expect(screen.getByText("Hover me").closest("[title]")).toHaveAttribute(
+      "title",
+      ""
+    );
+  });
+
   test("does not show tooltip initially", () => {
     render(
       <Tooltip trigger={<button>Hover me</button>}>
