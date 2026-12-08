@@ -20,5 +20,6 @@
 		"id", "user_id", "product_id", "quantity", "unit_price",
 		"total_amount", "shipping_cost", "tax", "grand_total", "status",
 		"payment_method", "shipping_method", "created_at"
-	]
+	],
+	"additionalProperties": false
 }

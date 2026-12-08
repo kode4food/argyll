@@ -16,7 +16,8 @@
 					]
 				}
 			},
-			"required": ["name", "children", "next"]
+			"required": ["name", "children", "next"],
+			"additionalProperties": false
 		}
 	}
 }

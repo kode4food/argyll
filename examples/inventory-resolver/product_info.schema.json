@@ -16,5 +16,6 @@
 		"product_id", "name", "price", "available_stock", "reserved_stock",
 		"minimum_order_qty", "maximum_order_qty", "category",
 		"shipping_weight_kg"
-	]
+	],
+	"additionalProperties": false
 }

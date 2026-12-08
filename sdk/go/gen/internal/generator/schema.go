@@ -150,7 +150,12 @@ func (b *schemaBuilder) structSchema(t types.Type, u *types.Struct) jsonSchema {
 		props[attr] = b.build(f.Type())
 		required = append(required, attr)
 	}
-	res := jsonSchema{"type": "object", "properties": props, "required": required}
+	res := jsonSchema{
+		"type":                 "object",
+		"properties":           props,
+		"required":             required,
+		"additionalProperties": false,
+	}
 	if b.recursive.Contains(name) {
 		b.defs[name] = res
 		return ref

@@ -148,62 +148,83 @@ func TestArgExSchemasReject(t *testing.T) {
 	for name, tc := range map[string]struct {
 		step *api.Step
 		want error
+		msg  string
 	}{
 		"mismatched field": {
 			step: typedPredicateStep("order", requiredAttr(), `order.total + "x" == "a"`),
 			want: script.ErrArgExInput,
+			msg:  `order.total is string in the expression and number in the schema`,
 		},
 		"absent closed field": {
 			step: typedPredicateStep("order", requiredAttr(), `order.extra == 1`),
 			want: script.ErrArgExInput,
+			msg:  `order.extra is absent from the schema`,
 		},
 		"absent element field": {
 			step: typedPredicateStep("order", requiredAttr(), `order.items | any i: i.qty == 1`),
 			want: script.ErrArgExInput,
+			msg:  `order.items[].qty is absent from the schema`,
 		},
 		"absent recursive field": {
 			step: typedPredicateStep("tree", requiredAttr(), `tree.children[0].valu == 1`),
 			want: script.ErrArgExInput,
+			msg:  `tree.children[].valu is absent from the schema`,
 		},
 		"collected array": {
 			step: typedPredicateStep("count", collectAllAttr(), `count > 1`),
 			want: script.ErrArgExInput,
+			msg:  `count is number in the expression and array in the schema`,
 		},
 		"optional scalar access": {
 			step: typedPredicateStep("count", optionalAttr(), `count.x == 1`),
 			want: script.ErrArgExInput,
+			msg:  `count is object in the expression and number|missing in the schema`,
 		},
 		"const value read": {
 			step: typedPredicateStep("count", constAttr("3"), `count + "x" == "a"`),
 			want: script.ErrArgExInput,
+			msg:  `count is string in the expression and number in the schema`,
 		},
 		"selector input read": {
 			step: typedPredicateStep("count", selectorAttr(`count.x`), `true`),
 			want: script.ErrArgExInput,
+			msg:  `count is object in the expression and number in the schema`,
 		},
 		"match value access": {
 			step: typedPredicateStep("count", matchAttr(`value.x == 1`), `true`),
 			want: script.ErrArgExInput,
+			msg:  `value is object in the expression and number in the schema`,
 		},
 		"bare alias access": {
 			step: typedPredicateStep("acme.count", requiredAttr(), `count.x == 1`),
 			want: script.ErrArgExInput,
+			msg:  `count is object in the expression and number in the schema`,
 		},
 		"object output conflicts": {
 			step: scriptStep(`{count: "three"}`, "count"),
 			want: script.ErrScriptOutput,
+			msg:  `count is string in the expression and number|missing in the schema`,
+		},
+		"output lacks required field": {
+			step: scriptStep(`{order: {total: 1}}`, "order"),
+			want: script.ErrScriptOutput,
+			msg:  `order.items is required by the schema`,
 		},
 		"scalar output conflicts": {
 			step: scriptStep(`"three"`, "result"),
 			want: script.ErrScriptOutput,
+			msg:  `result is string in the expression and number|missing in the schema`,
 		},
 		"script reads mismatch": {
 			step: scriptStep(`{count: order.total + "x"}`, "count", "order"),
 			want: script.ErrArgExInput,
+			msg:  `order.total is string in the expression and number in the schema`,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			assert.ErrorIs(t, checkSchemas(t, tc.step), tc.want)
+			err := checkSchemas(t, tc.step)
+			assert.ErrorIs(t, err, tc.want)
+			assert.ErrorContains(t, err, tc.msg)
 		})
 	}
 }

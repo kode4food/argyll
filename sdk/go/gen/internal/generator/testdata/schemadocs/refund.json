@@ -6,7 +6,8 @@
 			"properties": {
 				"id": {"type": "string"}
 			},
-			"required": ["id"]
+			"required": ["id"],
+			"additionalProperties": false
 		},
 		{"type": "null"}
 	]

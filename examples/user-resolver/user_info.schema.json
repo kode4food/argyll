@@ -13,5 +13,6 @@
 	"required": [
 		"id", "name", "email", "account_type",
 		"credit_limit", "member_since", "preferred_method"
-	]
+	],
+	"additionalProperties": false
 }
