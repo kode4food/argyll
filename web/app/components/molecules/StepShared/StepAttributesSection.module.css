@@ -165,7 +165,7 @@
 }
 
 .argStatusBadge.notWinner {
-  background-color: var(--color-error);
+  background-color: var(--color-neutral-border);
 }
 
 .argStatusBadge.failed {

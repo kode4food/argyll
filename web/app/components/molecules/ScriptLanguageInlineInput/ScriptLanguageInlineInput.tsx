@@ -21,6 +21,7 @@ export interface ScriptLanguageInlineInputProps {
   onLanguageChange: (language: string) => void;
   onScriptChange: (script: string) => void;
   placeholder: string;
+  placeholderIcon?: React.ReactNode;
   script: string;
   title?: string;
 }
@@ -33,6 +34,7 @@ const ScriptLanguageInlineInput: React.FC<ScriptLanguageInlineInputProps> = ({
   onLanguageChange,
   onScriptChange,
   placeholder,
+  placeholderIcon,
   script,
   title,
 }) => {
@@ -51,6 +53,7 @@ const ScriptLanguageInlineInput: React.FC<ScriptLanguageInlineInputProps> = ({
   const activeOption = SCRIPT_LANGUAGE_OPTIONS.find(
     (o) => o.value === activeLanguage
   );
+  const showPlaceholderIcon = !script && !!placeholderIcon;
 
   return (
     <SegmentedGroup className={className}>
@@ -97,14 +100,21 @@ const ScriptLanguageInlineInput: React.FC<ScriptLanguageInlineInputProps> = ({
           </div>
         )}
       </div>
-      <input
-        type="text"
-        value={script}
-        onChange={(e) => onScriptChange(e.target.value)}
-        placeholder={placeholder}
-        className={styles.input}
-        title={title}
-      />
+      <span className={styles.inputWrapper}>
+        {showPlaceholderIcon && (
+          <span className={styles.placeholderIcon}>{placeholderIcon}</span>
+        )}
+        <input
+          type="text"
+          value={script}
+          onChange={(e) => onScriptChange(e.target.value)}
+          placeholder={placeholder}
+          className={`${styles.input} ${
+            showPlaceholderIcon ? styles.inputWithIcon : ""
+          }`}
+          title={title}
+        />
+      </span>
     </SegmentedGroup>
   );
 };

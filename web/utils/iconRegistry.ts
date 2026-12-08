@@ -11,6 +11,7 @@ import {
   ChevronUp,
   CheckCircle,
   CheckCircle2,
+  Circle,
   CircleArrowRight,
   CircleDashed,
   CircleDot,
@@ -145,9 +146,9 @@ export const IconPrologue = ScrollText;
 export const IconMCPServer = Plug;
 
 export const IconAttributeStatusSatisfied = CheckCircle2;
-export const IconAttributeStatusMissing = AlertCircle;
+export const IconAttributeStatusMissing = CircleDashed;
 export const IconAttributeStatusFailed = XCircle;
-export const IconAttributeStatusNotWinner = XCircle;
+export const IconAttributeStatusNotWinner = Circle;
 export const IconAttributeStatusWinner = CircleArrowRight;
 export const IconAttributeStatusBlocked = Ban;
 export const IconAttributeStatusPending = CircleDashed;

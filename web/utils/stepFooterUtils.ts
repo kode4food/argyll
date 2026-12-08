@@ -1,10 +1,5 @@
 import { SCRIPT_LANGUAGE_LUA } from "@/app/api";
 
-export interface ScriptPreviewData {
-  preview: string;
-  lineCount: number;
-}
-
 const LEADING_LUA_RETURN = /^[ \t]*return[ \t]+/;
 
 /**
@@ -28,19 +23,4 @@ export const formatScriptPreview = (
   language?: string
 ): string => {
   return stripLuaReturn(script, language).replace(/\s+/g, " ").trim();
-};
-
-/**
- * Formats a script for tooltip display, showing first N lines and total count
- */
-export const formatScriptForTooltip = (
-  script: string,
-  maxLines: number = 5
-): ScriptPreviewData => {
-  const lines = script.split("\n");
-  const preview = lines.slice(0, maxLines).join("\n");
-  return {
-    preview,
-    lineCount: lines.length,
-  };
 };

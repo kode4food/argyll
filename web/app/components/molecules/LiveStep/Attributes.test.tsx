@@ -32,6 +32,10 @@ jest.mock("@/app/components/atoms/TooltipSection", () => ({
 }));
 
 describe("Attributes", () => {
+  afterEach(() => {
+    useFlowStore.setState({ schemas: [] });
+  });
+
   const createStep = (
     requiredArgs: string[],
     optionalArgs: string[],
@@ -792,6 +796,5 @@ describe("Attributes", () => {
     expect(screen.getByTestId("tooltip-content")).toHaveTextContent(
       '"type": "string"'
     );
-    useFlowStore.setState({ schemas: [] });
   });
 });

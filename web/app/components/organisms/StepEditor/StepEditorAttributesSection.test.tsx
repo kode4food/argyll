@@ -32,6 +32,10 @@ describe("StepEditorAttributesSection", () => {
     useFlowStore.setState({ feeds: [] });
   });
 
+  afterEach(() => {
+    useFlowStore.setState({ schemas: [] });
+  });
+
   test("shows compensation toggles", () => {
     const { rerender } = render(<StepEditorAttributesSection {...baseProps} />);
 
@@ -298,6 +302,24 @@ describe("StepEditorAttributesSection", () => {
       screen.getAllByRole("img", { name: t("schemaManager.schemaLabel") })
     ).toHaveLength(1);
     expect(screen.getByText(/"type": "object"/)).toBeInTheDocument();
-    useFlowStore.setState({ schemas: [] });
+  });
+
+  test("shows the match icon in the empty match field hint", () => {
+    const { rerender } = render(<StepEditorAttributesSection {...baseProps} />);
+    const matchInput = () =>
+      screen.getByTitle(t("stepEditor.attributeMatchTitle"));
+    expect(
+      matchInput().parentElement?.querySelector(".lucide-filter")
+    ).toBeInTheDocument();
+
+    rerender(
+      <StepEditorAttributesSection
+        {...baseProps}
+        attributes={[{ ...attributes[0], matchScript: "value > 1" }]}
+      />
+    );
+    expect(
+      matchInput().parentElement?.querySelector(".lucide-filter")
+    ).not.toBeInTheDocument();
   });
 });

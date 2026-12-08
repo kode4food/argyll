@@ -204,4 +204,36 @@ describe("Tooltip", () => {
       screen.getByText("Tooltip content").closest("dialog")
     ).not.toBeNull();
   });
+
+  test("hides an outer tooltip while a nested trigger is hovered", () => {
+    render(
+      <Tooltip
+        trigger={
+          <div>
+            Row
+            <Tooltip trigger={<span>Icon</span>}>
+              <div>Inner content</div>
+            </Tooltip>
+          </div>
+        }
+      >
+        <div>Outer content</div>
+      </Tooltip>
+    );
+    const portalOf = (text: string) =>
+      screen.getByText(text).closest(".portal");
+
+    fireEvent.mouseOver(screen.getByText("Row"));
+    expect(portalOf("Outer content")?.className).toContain("visible");
+
+    fireEvent.mouseOver(screen.getByText("Icon"));
+    expect(portalOf("Outer content")?.className).not.toContain("visible");
+    expect(portalOf("Inner content")?.className).toContain("visible");
+
+    fireEvent.mouseOver(screen.getByText("Row"));
+    expect(portalOf("Outer content")?.className).toContain("visible");
+
+    fireEvent.mouseOver(screen.getByText("Inner content"));
+    expect(portalOf("Outer content")?.className).toContain("visible");
+  });
 });

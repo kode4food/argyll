@@ -26,6 +26,28 @@
   color: var(--color-info-light);
 }
 
+.inputWrapper {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.placeholderIcon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  color: var(--panel-text-muted);
+  pointer-events: none;
+}
+
+.placeholderIcon svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
 .input {
   flex: 1 1 0;
   min-width: 0;
@@ -38,4 +60,8 @@
   color: var(--panel-text);
   font-size: var(--text-xs);
   font-family: var(--font-mono);
+}
+
+.inputWithIcon {
+  padding-left: calc(10px + 0.75rem + var(--spacing-xs));
 }

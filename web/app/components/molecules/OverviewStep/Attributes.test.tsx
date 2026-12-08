@@ -5,6 +5,10 @@ import Attributes from "./Attributes";
 import { Step, AttributeRole } from "@/app/api";
 
 describe("Attributes", () => {
+  afterEach(() => {
+    useFlowStore.setState({ schemas: [] });
+  });
+
   test("renders attributes with arg markers", () => {
     const step: Step = {
       id: "step-1",
@@ -132,6 +136,5 @@ describe("Attributes", () => {
       screen.getAllByRole("img", { name: t("schemaManager.schemaLabel") })
     ).toHaveLength(1);
     expect(screen.getByText(/"type": "number"/)).toBeInTheDocument();
-    useFlowStore.setState({ schemas: [] });
   });
 });

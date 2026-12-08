@@ -1,8 +1,4 @@
-import {
-  formatScriptPreview,
-  formatScriptForTooltip,
-  stripLuaReturn,
-} from "./stepFooterUtils";
+import { formatScriptPreview, stripLuaReturn } from "./stepFooterUtils";
 import { SCRIPT_LANGUAGE_ARGYLL, SCRIPT_LANGUAGE_LUA } from "@/app/api";
 
 describe("stepFooterUtils", () => {
@@ -84,50 +80,6 @@ describe("stepFooterUtils", () => {
         'value.type == "service" && value.name == "payments" || ' +
           'value.name == "risk"'
       );
-    });
-  });
-
-  describe("formatScriptForTooltip", () => {
-    it("returns preview with first N lines", () => {
-      const script = "line1\nline2\nline3\nline4\nline5\nline6";
-      const result = formatScriptForTooltip(script, 3);
-      expect(result.preview).toBe("line1\nline2\nline3");
-      expect(result.lineCount).toBe(6);
-    });
-
-    it("handles scripts shorter than maxLines", () => {
-      const script = "line1\nline2";
-      const result = formatScriptForTooltip(script, 5);
-      expect(result.preview).toBe("line1\nline2");
-      expect(result.lineCount).toBe(2);
-    });
-
-    it("uses default maxLines of 5", () => {
-      const script = "line1\nline2\nline3\nline4\nline5\nline6\nline7";
-      const result = formatScriptForTooltip(script);
-      expect(result.preview).toBe("line1\nline2\nline3\nline4\nline5");
-      expect(result.lineCount).toBe(7);
-    });
-
-    it("handles single line scripts", () => {
-      const script = "single line";
-      const result = formatScriptForTooltip(script, 5);
-      expect(result.preview).toBe("single line");
-      expect(result.lineCount).toBe(1);
-    });
-
-    it("handles empty scripts", () => {
-      const script = "";
-      const result = formatScriptForTooltip(script, 5);
-      expect(result.preview).toBe("");
-      expect(result.lineCount).toBe(1);
-    });
-
-    it("keeps a leading return, which the tooltip shows as written", () => {
-      const script = "return x > 10";
-      const result = formatScriptForTooltip(script, 5);
-      expect(result.preview).toBe("return x > 10");
-      expect(result.lineCount).toBe(1);
     });
   });
 });

@@ -85,7 +85,7 @@ describe("FlowAttributesSection", () => {
     const badge = screen.getByLabelText(t("flowCreate.badgeRequiredMissing"));
     const svg = badge.querySelector("svg");
     expect(svg).toBeInTheDocument();
-    expect(svg?.getAttribute("class")).toContain("lucide-circle-alert");
+    expect(svg?.getAttribute("class")).toContain("lucide-circle-dashed");
     expect(svg?.getAttribute("class")).not.toContain("lucide-check-circle-2");
   });
 

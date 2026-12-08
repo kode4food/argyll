@@ -5,7 +5,11 @@ import MetricSelectorInput from "@/app/components/molecules/MetricSelectorInput"
 import PresetSelectInput from "@/app/components/molecules/PresetSelectInput";
 import ScriptLanguageInlineInput from "@/app/components/molecules/ScriptLanguageInlineInput";
 import { useT } from "@/app/i18n";
-import { IconAttributeFeed, IconAttributeMeta } from "@/utils/iconRegistry";
+import {
+  IconAttributeFeed,
+  IconAttributeMatch,
+  IconAttributeMeta,
+} from "@/utils/iconRegistry";
 import formStyles from "./StepEditorForm.module.css";
 import type { Attribute } from "./stepEditorUtils";
 import { getMatchScriptPlaceholderKey } from "./stepEditorConstants";
@@ -73,6 +77,7 @@ const AttributeValueControls: React.FC<AttributeValueControlsProps> = ({
             updateAttribute(attr.id, "matchScript", script)
           }
           placeholder={t(getMatchScriptPlaceholderKey(attr.matchLanguage))}
+          placeholderIcon={<IconAttributeMatch />}
           script={attr.matchScript || ""}
           title={t("stepEditor.attributeMatchTitle")}
         />

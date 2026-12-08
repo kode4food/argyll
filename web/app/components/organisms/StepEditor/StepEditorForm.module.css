@@ -147,6 +147,7 @@
 
 .schemaInfoIcon {
   display: flex;
+  padding: 0 6px;
   color: var(--panel-text-muted);
   cursor: help;
 }

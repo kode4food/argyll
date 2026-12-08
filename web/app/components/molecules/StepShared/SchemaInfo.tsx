@@ -1,10 +1,14 @@
 import React from "react";
+import CodePreview from "@/app/components/atoms/CodePreview";
 import Tooltip from "@/app/components/atoms/Tooltip";
+import TooltipSection from "@/app/components/atoms/TooltipSection";
 import { useT } from "@/app/i18n";
 import { useAttributeSchema } from "@/app/store/flowStore";
-import { IconInfo } from "@/utils/iconRegistry";
-import SchemaTooltipSection from "./SchemaTooltipSection";
+import { IconSchema } from "@/utils/iconRegistry";
+import { formatJSON } from "@/utils/jsonUtils";
 import styles from "./StepAttributesSection.module.css";
+
+const SCHEMA_PREVIEW_LINES = 10;
 
 interface SchemaInfoProps {
   name: string;
@@ -15,7 +19,7 @@ interface SchemaInfoProps {
 const SchemaInfo: React.FC<SchemaInfoProps> = ({
   name,
   className,
-  iconClassName = styles.argModifierIcon,
+  iconClassName = styles.argModifierCollect,
 }) => {
   const t = useT();
   const schema = useAttributeSchema(name);
@@ -30,11 +34,16 @@ const SchemaInfo: React.FC<SchemaInfoProps> = ({
           role="img"
           aria-label={t("schemaManager.schemaLabel")}
         >
-          <IconInfo className={iconClassName} />
+          <IconSchema className={iconClassName} />
         </span>
       }
     >
-      <SchemaTooltipSection schema={schema} />
+      <TooltipSection title={t("schemaManager.schemaLabel")}>
+        <CodePreview
+          code={formatJSON(schema)}
+          maxLines={SCHEMA_PREVIEW_LINES}
+        />
+      </TooltipSection>
     </Tooltip>
   );
 };

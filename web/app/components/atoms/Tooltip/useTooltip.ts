@@ -10,9 +10,14 @@ export const useTooltip = (children: React.ReactNode) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
-  const handleMouseEnter = () => {
+  const handleMouseOver = (e: React.MouseEvent) => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || !container.contains(e.target as Node)) return;
+    if ((e.target as Element).closest("[data-tooltip]") !== container) {
+      setIsVisible(false);
+      return;
+    }
+    if (isVisible) return;
     // A modal dialog sits in the top layer, above anything portalled to body
     setPortalRoot(container.closest("dialog") ?? document.body);
     setTooltipPosition({
@@ -63,7 +68,7 @@ export const useTooltip = (children: React.ReactNode) => {
     portalRoot,
     containerRef,
     tooltipRef,
-    handleMouseEnter,
+    handleMouseOver,
     handleMouseLeave,
   };
 };

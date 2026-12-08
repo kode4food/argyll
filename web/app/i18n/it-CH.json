@@ -375,8 +375,8 @@
   "stepEditor.timeoutPositive": "Il timeout deve essere un numero positivo",
   "stepEditor.typeLabel": "Tipo",
   "stepFooter.flowGoals": "Goal Steps",
-  "codePreview.moreLines": "... ({count} righe in più)",
   "stepPredicate.title": "Predicate ({language})",
+  "codePreview.moreLines": "... ({count} righe in più)",
   "tooltip.stepId": "ID Step",
   "tooltip.stepName": "Nome Step",
   "validation.jsonInvalid": "Deve essere JSON valido"

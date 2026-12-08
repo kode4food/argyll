@@ -16,7 +16,7 @@ const Tooltip: React.FC<TooltipProps> = ({ trigger, children }) => {
     portalRoot,
     containerRef,
     tooltipRef,
-    handleMouseEnter,
+    handleMouseOver,
     handleMouseLeave,
   } = useTooltip(children);
 
@@ -47,7 +47,8 @@ const Tooltip: React.FC<TooltipProps> = ({ trigger, children }) => {
         ref={containerRef}
         className={styles.container}
         title=""
-        onMouseEnter={handleMouseEnter}
+        data-tooltip
+        onMouseOver={handleMouseOver}
         onMouseLeave={handleMouseLeave}
       >
         {trigger}
