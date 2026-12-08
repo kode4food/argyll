@@ -525,6 +525,10 @@ export const useFeeds = () => useFlowStore((state) => state.feeds);
 export const useWatchedFeeds = () =>
   useFlowStore((state) => state.watchedFeeds);
 export const useSchemas = () => useFlowStore((state) => state.schemas);
+export const useAttributeSchema = (name: string) =>
+  useFlowStore(
+    (state) => state.schemas.find((schema) => schema.name === name)?.schema
+  );
 export const useSpaceSelection = () =>
   useFlowStore((state) => state.spaceSelection);
 export const useFlows = () => useFlowStore((state) => state.flows);

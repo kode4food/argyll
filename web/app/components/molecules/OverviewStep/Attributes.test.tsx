@@ -1,4 +1,5 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import { useFlowStore } from "@/app/store/flowStore";
 import Attributes from "./Attributes";
 import { Step, AttributeRole } from "@/app/api";
 
@@ -104,5 +105,29 @@ describe("Attributes", () => {
     expect(preview("region")).toBe('"eu"');
     expect(preview("flow")).toBe("flow_id");
     expect(preview("total")).toBe("order-total");
+  });
+
+  test("shows the schema of a typed attribute on hover", () => {
+    useFlowStore.setState({
+      schemas: [{ name: "input1", schema: { type: "number" } }],
+    });
+    const step: Step = {
+      id: "step-1",
+      name: "Test Step",
+      type: "service",
+      attributes: {
+        input1: { role: AttributeRole.Required },
+        output1: { role: AttributeRole.Output },
+      },
+      http: {
+        endpoint: "http://test",
+        timeout: 5000,
+      },
+    };
+
+    render(<Attributes step={step} />);
+
+    expect(screen.getByText(/"type": "number"/)).toBeInTheDocument();
+    useFlowStore.setState({ schemas: [] });
   });
 });

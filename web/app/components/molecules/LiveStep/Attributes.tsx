@@ -20,6 +20,8 @@ import {
   UnifiedArg,
 } from "./attributeUtils";
 import { useAttributeStatusBadge } from "./useAttributeDisplay";
+import SchemaTooltipSection from "@/app/components/molecules/StepShared/SchemaTooltipSection";
+import { useAttributeSchema } from "@/app/store/flowStore";
 import ArgModifiers, {
   ARG_TYPE_TITLE_KEY,
 } from "@/app/components/molecules/StepShared/ArgModifiers";
@@ -61,6 +63,7 @@ const AttributeItem: React.FC<AttributeItemProps> = ({
 }) => {
   const t = useT();
   const renderStatusBadge = useAttributeStatusBadge();
+  const schema = useAttributeSchema(arg.name);
 
   const { hasValue, value } = getAttributeValue(arg, execution);
   const preview = hasValue
@@ -140,15 +143,18 @@ const AttributeItem: React.FC<AttributeItemProps> = ({
       }
     : null;
 
-  return tooltipContent ? (
+  return tooltipContent || schema !== undefined ? (
     <Tooltip key={key} trigger={argItem}>
-      <TooltipSection
-        title={tooltipContent.title}
-        icon={tooltipContent.icon}
-        monospace={tooltipContent.monospace}
-      >
-        {tooltipContent.content}
-      </TooltipSection>
+      {tooltipContent && (
+        <TooltipSection
+          title={tooltipContent.title}
+          icon={tooltipContent.icon}
+          monospace={tooltipContent.monospace}
+        >
+          {tooltipContent.content}
+        </TooltipSection>
+      )}
+      {schema !== undefined && <SchemaTooltipSection schema={schema} />}
     </Tooltip>
   ) : (
     <div key={key}>{argItem}</div>

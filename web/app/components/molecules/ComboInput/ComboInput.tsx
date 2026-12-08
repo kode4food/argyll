@@ -5,6 +5,8 @@ import styles from "./ComboInput.module.css";
 import { useComboInput } from "./useComboInput";
 
 export interface ComboInputProps {
+  // Shown inside the field, after the text
+  adornment?: React.ReactNode;
   ariaLabel?: string;
   className?: string;
   onChange: (value: string) => void;
@@ -14,6 +16,7 @@ export interface ComboInputProps {
 }
 
 const ComboInput: React.FC<ComboInputProps> = ({
+  adornment,
   ariaLabel,
   className,
   onChange,
@@ -50,6 +53,7 @@ const ComboInput: React.FC<ComboInputProps> = ({
         aria-autocomplete="list"
         aria-expanded={open}
       />
+      {adornment && <span className={styles.adornment}>{adornment}</span>}
       <button
         type="button"
         tabIndex={-1}

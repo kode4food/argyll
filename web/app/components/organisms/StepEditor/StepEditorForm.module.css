@@ -145,6 +145,12 @@
   align-items: center;
 }
 
+.schemaInfoIcon {
+  display: flex;
+  color: var(--panel-text-muted);
+  cursor: help;
+}
+
 .attrValidationError {
   padding: var(--spacing-xs) var(--spacing-sm);
   background-color: var(--color-error-bg);

@@ -286,4 +286,18 @@ describe("StepEditorAttributesSection", () => {
       })
     ).toBeDisabled();
   });
+
+  test("shows a schema info icon for typed attribute names", () => {
+    useFlowStore.setState({
+      schemas: [{ name: "request", schema: { type: "object" } }],
+    });
+
+    render(<StepEditorAttributesSection {...baseProps} />);
+
+    expect(
+      screen.getAllByRole("img", { name: t("schemaManager.schemaLabel") })
+    ).toHaveLength(1);
+    expect(screen.getByText(/"type": "object"/)).toBeInTheDocument();
+    useFlowStore.setState({ schemas: [] });
+  });
 });

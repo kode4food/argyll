@@ -14,6 +14,8 @@ export interface AttributeNameControlProps {
   className: string;
   canCollect: boolean;
   suggestions?: readonly string[];
+  // Shown inside the name field, after the name
+  nameAdornment?: React.ReactNode;
   collect?: InputCollect;
   forEach?: boolean;
   onNameChange: (name: string) => void;
@@ -26,6 +28,7 @@ const AttributeNameControl: React.FC<AttributeNameControlProps> = ({
   className,
   canCollect,
   suggestions = [],
+  nameAdornment,
   collect: rawCollect,
   forEach,
   onNameChange,
@@ -39,6 +42,7 @@ const AttributeNameControl: React.FC<AttributeNameControlProps> = ({
   return (
     <SegmentedGroup className={className}>
       <ComboInput
+        adornment={nameAdornment}
         ariaLabel={t("stepEditor.attributeNamePlaceholder")}
         className={styles.nameCombo}
         onChange={onNameChange}

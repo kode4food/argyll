@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { useFlowStore } from "@/app/store/flowStore";
 import Attributes from "./Attributes";
 import type { Step, ExecutionResult } from "@/app/api";
 import { AttributeRole } from "@/app/api";
@@ -775,5 +776,20 @@ describe("Attributes", () => {
       container.querySelector('[data-arg-name="total"] .arg-status-badge')
         ?.className
     ).toContain("flowStart");
+  });
+
+  test("shows the schema of a typed attribute in its tooltip", () => {
+    useFlowStore.setState({
+      schemas: [{ name: "input1", schema: { type: "string" } }],
+    });
+    const step = createStep(["input1", "input2"], [], []);
+
+    render(<Attributes step={step} satisfiedArgs={new Set()} />);
+
+    expect(screen.getAllByTestId("tooltip")).toHaveLength(1);
+    expect(screen.getByTestId("tooltip-content")).toHaveTextContent(
+      '"type": "string"'
+    );
+    useFlowStore.setState({ schemas: [] });
   });
 });
