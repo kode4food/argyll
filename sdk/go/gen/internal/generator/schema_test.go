@@ -20,6 +20,17 @@ func TestRecursiveSchema(t *testing.T) {
 	assertSchemaFiles(t, "./testdata/schemarecursive")
 }
 
+func TestQualifiedSchemaNames(t *testing.T) {
+	sch := schemas(t, "./testdata/schemaqualified")
+	assert.Len(t, sch, 2)
+	if assert.Contains(t, sch, api.Name("urn:acme:billing/order")) {
+		assert.JSONEq(t, `{"type":"string"}`, string(sch["urn:acme:billing/order"].Schema))
+	}
+	if assert.Contains(t, sch, api.Name("urn:acme:billing/total")) {
+		assert.JSONEq(t, `{"type":"integer"}`, string(sch["urn:acme:billing/total"].Schema))
+	}
+}
+
 func TestSchemasField(t *testing.T) {
 	src, err := render(t, "./testdata/schematypes")
 	assert.NoError(t, err)

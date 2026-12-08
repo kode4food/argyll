@@ -33,13 +33,34 @@ func TestParseOptions(t *testing.T) {
 	})
 
 	t.Run("options only", func(t *testing.T) {
-		head, opts, err := generator.ParseOptions(" optional:true ")
+		head, opts, err := generator.ParseOptions(" role:optional ")
 		assert.NoError(t, err)
 		assert.Empty(t, head)
 		assert.Equal(t, generator.Options{
 			{
-				Key:   "optional",
-				Value: "true",
+				Key:   "role",
+				Value: "optional",
+			},
+		}, opts)
+	})
+
+	t.Run("qualified head", func(t *testing.T) {
+		head, opts, err := generator.ParseOptions("urn:acme:billing/order")
+		assert.NoError(t, err)
+		assert.Equal(t, "urn:acme:billing/order", head)
+		assert.Empty(t, opts)
+	})
+
+	t.Run("qualified head with options", func(t *testing.T) {
+		head, opts, err := generator.ParseOptions(
+			"urn:acme:billing/order;role:optional",
+		)
+		assert.NoError(t, err)
+		assert.Equal(t, "urn:acme:billing/order", head)
+		assert.Equal(t, generator.Options{
+			{
+				Key:   "role",
+				Value: "optional",
 			},
 		}, opts)
 	})

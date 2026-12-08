@@ -50,16 +50,27 @@ func SplitHead(text string) Head {
 }
 
 // ParseOptions splits a tag or a directive into the leading value naming the thing and the
-// semicolon separated key:value options configuring it
+// semicolon separated key:value options configuring it. A leading segment keyed by a property is
+// an option, and any other leading segment is the value, so a qualified name such as
+// urn:acme:billing/order can lead
 func ParseOptions(text string) (string, Options, error) {
 	head, rest, _ := strings.Cut(text, optionSeparator)
-	// a leading segment that is itself key:value is an option, not a head
-	if strings.Contains(head, optionAssign) {
+	if key, _, ok := strings.Cut(head, optionAssign); ok && isProp(strings.TrimSpace(key)) {
 		head = ""
 		rest = text
 	}
+	opts, err := parseOptionList(rest)
+	if err != nil {
+		return "", nil, err
+	}
+	return strings.TrimSpace(head), opts, nil
+}
+
+// parseOptionList reads semicolon separated key:value options with no leading value, for the
+// directives whose keys name Attributes rather than properties
+func parseOptionList(text string) (Options, error) {
 	var opts Options
-	for o := range strings.SplitSeq(rest, optionSeparator) {
+	for o := range strings.SplitSeq(text, optionSeparator) {
 		if strings.TrimSpace(o) == "" {
 			continue
 		}
@@ -67,7 +78,7 @@ func ParseOptions(text string) (string, Options, error) {
 		key = strings.TrimSpace(key)
 		value = strings.TrimSpace(value)
 		if !ok || key == "" || value == "" {
-			return "", nil, fmt.Errorf("%w: %q is not key%svalue",
+			return nil, fmt.Errorf("%w: %q is not key%svalue",
 				ErrBadOption, strings.TrimSpace(o), optionAssign)
 		}
 		opts = append(opts, Option{
@@ -75,5 +86,17 @@ func ParseOptions(text string) (string, Options, error) {
 			Value: value,
 		})
 	}
-	return strings.TrimSpace(head), opts, nil
+	return opts, nil
+}
+
+// isProp reports whether a key names a property that a tag or directive sets
+func isProp(key string) bool {
+	return key == roleProp || key == timeoutProp ||
+		hasKey(stepSetters, key) || hasKey(httpSetters, key) ||
+		hasKey(workSetters, key) || hasKey(attrSetters, key)
+}
+
+func hasKey[V any](m map[string]V, key string) bool {
+	_, ok := m[key]
+	return ok
 }

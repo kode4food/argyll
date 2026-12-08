@@ -17,11 +17,14 @@ func optionsIn(fn *ast.FuncDecl, directive string) (Options, error) {
 		if !ok || ref.kind != directive {
 			continue
 		}
-		head, options, err := ParseOptions(ref.args)
-		if err != nil {
+		first, _, _ := strings.Cut(ref.args, optionSeparator)
+		first = strings.TrimSpace(first)
+		hasHead := first != "" && !strings.Contains(first, optionAssign)
+		options, err := parseOptionList(ref.args)
+		if !hasHead && err != nil {
 			return nil, err
 		}
-		if head != "" || len(options) == 0 {
+		if hasHead || len(options) == 0 {
 			return nil, fmt.Errorf("%w: %s takes key%svalue options, got %q",
 				ErrBadDirective, directivePrefix+directive, optionAssign,
 				ref.args)
