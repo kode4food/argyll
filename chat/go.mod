@@ -3,7 +3,7 @@ module github.com/argyll-systems/argyll/chat
 go 1.27.4
 
 require (
-	github.com/argyll-systems/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4
+	github.com/argyll-systems/argyll/engine v0.0.0-20261210102359-11714df8e4e2
 	github.com/stretchr/testify v1.12.1
 )
 

@@ -4,6 +4,8 @@ github.com/Shopify/go-lua v0.0.0-20261007132305-3f823f845ff9 h1:nDnaOSOdmx0wvtPU
 github.com/Shopify/go-lua v0.0.0-20261007132305-3f823f845ff9/go.mod h1:M4CxjVc/1Nwka5atBv7G/sb7Ac2BDe3+FxbiT9iVNIQ=
 github.com/argyll-systems/argex v0.1.14-0.20261210090514-49b224f0cc86 h1:zPbGg9WV5tbX8LgQz/zujgAiVAUUSu0/g10Z4c5ed30=
 github.com/argyll-systems/argex v0.1.14-0.20261210090514-49b224f0cc86/go.mod h1:xmGb0D+SBnYGFG+ePe6NBhJd8C+3aJMrcxu2/EXOCxc=
+github.com/argyll-systems/argyll/engine v0.0.0-20261210102359-11714df8e4e2 h1:xVQ7tusnzemsoqQm+d+SvgtqW99EuRQfMGZdUg/1jY0=
+github.com/argyll-systems/argyll/engine v0.0.0-20261210102359-11714df8e4e2/go.mod h1:tEAZzuat+0u/w4UoykHyMdaU0kHzOvmxbc6qXYS7xxE=
 github.com/argyll-systems/caravan v0.0.0-20261210090517-707d092928bd h1:KuL6QWJX7ULx4Dp3/SzcQnGaT8V12WI0VoV0sDTjzLs=
 github.com/argyll-systems/caravan v0.0.0-20261210090517-707d092928bd/go.mod h1:Hqqq1kb4t6miy+rA6OPAWMY58cAVMHu7B/lJiXaEGhM=
 github.com/argyll-systems/lru v0.0.0-20261210090512-4e213e6b4e89 h1:G4EpJPbUOY0XaaCRBbQpTFEIvPzZeeRcNLFyOYebHRo=
