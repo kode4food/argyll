@@ -9,9 +9,9 @@ require (
 
 require (
 	github.com/Shopify/go-lua v0.0.0-20261007132305-3f823f845ff9 // indirect
-	github.com/argyll-systems/argex v0.1.14-0.20261210090514-49b224f0cc86 // indirect
-	github.com/argyll-systems/lru v0.0.0-20261210090512-4e213e6b4e89 // indirect
-	github.com/argyll-systems/timebox v0.5.1-0.20261210091331-460a41d6fd9f // indirect
+	github.com/argyll-systems/argex v0.2.0 // indirect
+	github.com/argyll-systems/lru v0.1.0 // indirect
+	github.com/argyll-systems/timebox v0.6.0 // indirect
 	github.com/coreos/go-oidc/v3 v3.21.0 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.9 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect

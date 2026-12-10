@@ -4,10 +4,10 @@ go 1.27.4
 
 require (
 	github.com/anthropics/anthropic-sdk-go v1.84.0
-	github.com/argyll-systems/argex v0.1.14-0.20261210090514-49b224f0cc86
+	github.com/argyll-systems/argex v0.2.0
 	github.com/argyll-systems/argyll/chat v0.0.0-20261210102359-11714df8e4e2
 	github.com/argyll-systems/argyll/engine v0.0.0-20261210102359-11714df8e4e2
-	github.com/argyll-systems/lru v0.0.0-20261210090512-4e213e6b4e89
+	github.com/argyll-systems/lru v0.1.0
 	github.com/aws/aws-sdk-go-v2 v1.48.0
 	github.com/aws/aws-sdk-go-v2/config v1.33.21
 	github.com/aws/aws-sdk-go-v2/service/bedrock v1.75.0
@@ -25,7 +25,7 @@ require (
 	cloud.google.com/go/auth v0.24.4 // indirect
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
 	github.com/Shopify/go-lua v0.0.0-20261007132305-3f823f845ff9 // indirect
-	github.com/argyll-systems/timebox v0.5.1-0.20261210091331-460a41d6fd9f // indirect
+	github.com/argyll-systems/timebox v0.6.0 // indirect
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.27 // indirect
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.3 // indirect
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.9 // indirect

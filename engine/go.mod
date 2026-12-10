@@ -4,10 +4,10 @@ go 1.27.4
 
 require (
 	github.com/Shopify/go-lua v0.0.0-20261007132305-3f823f845ff9
-	github.com/argyll-systems/argex v0.1.14-0.20261210090514-49b224f0cc86
-	github.com/argyll-systems/caravan v0.0.0-20261210090517-707d092928bd
-	github.com/argyll-systems/lru v0.0.0-20261210090512-4e213e6b4e89
-	github.com/argyll-systems/timebox v0.5.1-0.20261210091331-460a41d6fd9f
+	github.com/argyll-systems/argex v0.2.0
+	github.com/argyll-systems/caravan v0.1.0
+	github.com/argyll-systems/lru v0.1.0
+	github.com/argyll-systems/timebox v0.6.0
 	github.com/coreos/go-oidc/v3 v3.21.0
 	github.com/gin-contrib/slog v1.2.5
 	github.com/gin-gonic/gin v1.12.0
