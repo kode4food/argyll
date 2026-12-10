@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
@@ -24,6 +25,11 @@ var (
 	ErrWebhookError       = errors.New("webhook returned error status")
 	ErrWebhookBody        = errors.New("could not encode webhook body")
 	ErrWebhookDelivery    = errors.New("could not deliver webhook")
+)
+
+const (
+	initialWebhookBackoff = time.Second
+	maxWebhookRetries     = 3
 )
 
 // NewAsyncContext creates a new async context from a StepContext and extracts webhook_url from the
@@ -83,16 +89,30 @@ func (c *AsyncContext) sendWebhook(contentType string, body any) error {
 	}
 
 	cl := &http.Client{CheckRedirect: api.SameOriginRedirect}
+	for i := 0; ; i++ {
+		status, err := c.postWebhook(cl, contentType, jsonData)
+		if status != http.StatusServiceUnavailable || i == maxWebhookRetries {
+			return err
+		}
+		time.Sleep(initialWebhookBackoff << i)
+	}
+}
+
+func (c *AsyncContext) postWebhook(
+	cl *http.Client, contentType string, jsonData []byte,
+) (int, error) {
 	resp, err := cl.Post(c.webhookURL, contentType, bytes.NewReader(jsonData))
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrWebhookDelivery, api.WithoutURL(err))
+		return 0, fmt.Errorf("%w: %w", ErrWebhookDelivery, api.WithoutURL(err))
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
-		return fmt.Errorf("%w: status %d: %s", ErrWebhookError, resp.StatusCode, string(body))
+		return resp.StatusCode, fmt.Errorf(
+			"%w: status %d: %s", ErrWebhookError, resp.StatusCode, string(body),
+		)
 	}
 
-	return nil
+	return resp.StatusCode, nil
 }

@@ -52,7 +52,7 @@ x-secrets-ready: &secrets-ready
 x-engine-env: &engine-env
   <<: [*auth-env, *engine-account]
   API_PORT: "8080"
-  # Steps and agent workers send callbacks through the gateway, which routes them to the leader
+  # Steps and agent workers send callbacks through the gateway
   WEBHOOK_BASE_URL: http://gateway:8080
   AGENT_WORKERS: *agent-workers
   LOG_LEVEL: debug

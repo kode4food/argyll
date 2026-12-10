@@ -33,12 +33,9 @@ frontend argyll
     http-request set-header X-Forwarded-Host %[req.hdr(host)] unless { req.hdr(x-forwarded-host) -m found }
     http-request deny deny_status 404 if { path /ready }
 
-    acl write_callback path_beg /callbacks/
+    acl callback path_beg /callbacks/
     http-request set-var(txn.logpath) path
-    http-request set-var(txn.logpath) str(/callbacks/) if write_callback
-    acl write_method method POST PUT DELETE PATCH
-    acl write_catalog path_beg /engine/steps /engine/spaces /engine/feeds /engine/schemas
-    acl write_flow path -i /engine/flows
+    http-request set-var(txn.logpath) str(/callbacks/) if callback
 {{- if and .Values.auth.enabled .Values.keycloak.enabled }}
 
     acl auth path_beg /auth/
@@ -54,10 +51,7 @@ frontend argyll
 
     use_backend argyll_chat if chat
     use_backend argyll_health if health
-    use_backend argyll_write if write_callback
-    use_backend argyll_write if write_method write_catalog
-    use_backend argyll_write if write_method write_flow
-    use_backend argyll_read if engine
+    use_backend argyll_engine if engine
     default_backend argyll_ui
 {{- if and .Values.auth.enabled .Values.keycloak.enabled }}
 
@@ -73,36 +67,17 @@ backend argyll_ui
 
 # Keep liveness available during leader elections
 backend argyll_health
-    option httpchk GET /health
-    http-check expect status 200
-    default-server inter 2s fastinter 1s downinter 1s rise 1 fall 2
-{{- range $i := until (int .Values.engine.replicas) }}
-    server {{ $engine }}-{{ $i }} {{ $engine }}-{{ $i }}.{{ $raft }}.{{ $domain }}:8080 check
-{{- end }}
-
-backend argyll_read
-    option httpchk GET /ready
-    http-check expect status 200
-    default-server inter 2s fastinter 1s downinter 1s rise 1 fall 2
-{{- range $i := until (int .Values.engine.replicas) }}
-    server {{ $engine }}-{{ $i }} {{ $engine }}-{{ $i }}.{{ $raft }}.{{ $domain }}:8080 check
-{{- end }}
-
-backend argyll_leader
-    option httpchk GET /ready
-    http-check expect status 200
-    http-check expect hdr name X-Argyll-Raft-State value leader
-    default-server inter 2s fastinter 1s downinter 1s rise 1 fall 1
-{{- range $i := until (int .Values.engine.replicas) }}
-    server {{ $engine }}-{{ $i }} {{ $engine }}-{{ $i }}.{{ $raft }}.{{ $domain }}:8080 check
-{{- end }}
-
-backend argyll_write
-    # Followers can forward proposals to the Raft leader
-    option allbackups
     option redispatch 1
 {{- range $i := until (int .Values.engine.replicas) }}
-    server {{ $engine }}-{{ $i }} {{ $engine }}-{{ $i }}.{{ $raft }}.{{ $domain }}:8080 track argyll_leader/{{ $engine }}-{{ $i }}
-    server {{ $engine }}-{{ $i }}-backup {{ $engine }}-{{ $i }}.{{ $raft }}.{{ $domain }}:8080 backup track argyll_read/{{ $engine }}-{{ $i }}
+    server {{ $engine }}-{{ $i }} {{ $engine }}-{{ $i }}.{{ $raft }}.{{ $domain }}:8080
+{{- end }}
+
+# Followers forward writes to the Raft leader
+backend argyll_engine
+    option httpchk GET /ready
+    http-check expect status 200
+    default-server inter 2s rise 1 fall 2
+{{- range $i := until (int .Values.engine.replicas) }}
+    server {{ $engine }}-{{ $i }} {{ $engine }}-{{ $i }}.{{ $raft }}.{{ $domain }}:8080 check
 {{- end }}
 {{- end -}}
