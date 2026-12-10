@@ -9,9 +9,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/log"
-	argyll "github.com/kode4food/argyll/sdk/go"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/log"
+	argyll "github.com/argyll-systems/argyll/sdk/go"
 )
 
 type UserInfo struct {

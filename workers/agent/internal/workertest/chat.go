@@ -14,9 +14,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"golang.org/x/oauth2"
 
-	"github.com/kode4food/argyll/chat/contract"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
+	"github.com/argyll-systems/argyll/chat/contract"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
 )
 
 func (s *suite) testChat(t *testing.T) {

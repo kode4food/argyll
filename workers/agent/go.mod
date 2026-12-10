@@ -1,17 +1,17 @@
-module github.com/kode4food/argyll/workers/agent
+module github.com/argyll-systems/argyll/workers/agent
 
-go 1.27.0
+go 1.27.4
 
 require (
 	github.com/anthropics/anthropic-sdk-go v1.84.0
+	github.com/argyll-systems/argex v0.1.14-0.20261210090514-49b224f0cc86
+	github.com/argyll-systems/argyll/chat v0.0.0-20261202113523-76a9e1b5fba4
+	github.com/argyll-systems/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4
+	github.com/argyll-systems/lru v0.0.0-20261210090512-4e213e6b4e89
 	github.com/aws/aws-sdk-go-v2 v1.48.0
 	github.com/aws/aws-sdk-go-v2/config v1.33.21
 	github.com/aws/aws-sdk-go-v2/service/bedrock v1.75.0
 	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.0
-	github.com/kode4food/argex v0.1.13
-	github.com/kode4food/argyll/chat v0.0.0-20261202113523-76a9e1b5fba4
-	github.com/kode4food/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4
-	github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/openai/openai-go/v3 v3.106.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
@@ -25,6 +25,7 @@ require (
 	cloud.google.com/go/auth v0.24.4 // indirect
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
 	github.com/Shopify/go-lua v0.0.0-20261007132305-3f823f845ff9 // indirect
+	github.com/argyll-systems/timebox v0.5.1-0.20261210091331-460a41d6fd9f // indirect
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.27 // indirect
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.3 // indirect
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.9 // indirect
@@ -54,7 +55,6 @@ require (
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/gorilla/websocket v1.5.3 // indirect
 	github.com/invopop/jsonschema v0.14.0 // indirect
-	github.com/kode4food/timebox v0.5.1-0.20261128131043-72725bb74336 // indirect
 	github.com/pb33f/go-yaml v0.2.0 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.2 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
@@ -84,6 +84,6 @@ require (
 	google.golang.org/protobuf v1.36.12 // indirect
 )
 
-replace github.com/kode4food/argyll/engine => ../../engine
+replace github.com/argyll-systems/argyll/engine => ../../engine
 
-replace github.com/kode4food/argyll/chat => ../../chat
+replace github.com/argyll-systems/argyll/chat => ../../chat

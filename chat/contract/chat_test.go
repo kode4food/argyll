@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/chat/contract"
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/chat/contract"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 func TestAgentChatRequestValidate(t *testing.T) {

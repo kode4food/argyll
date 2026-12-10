@@ -65,9 +65,9 @@ cover.out
 .toe
 
 # Local Compose configuration
-/.env
-/.env.d/
-/docker-compose.override.yml
+.env
+.env.d/
+docker-compose.override.yml
 
 # argyll-gen output, rebuilt by `make generate`
 zz_argyll_gen.go

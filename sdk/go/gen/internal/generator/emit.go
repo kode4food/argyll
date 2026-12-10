@@ -17,8 +17,8 @@ import (
 	"golang.org/x/tools/go/packages"
 	"golang.org/x/tools/imports"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/util"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/util"
 )
 
 type (
@@ -125,12 +125,12 @@ const (
 	mappingTag = "argyll-mapping"
 	skipField  = "-"
 
-	sdkPackage     = "github.com/kode4food/argyll/sdk/go"
-	codecPackage   = "github.com/kode4food/argyll/sdk/go/codec"
-	convertPackage = "github.com/kode4food/argyll/sdk/go/convert"
-	runtimePackage = "github.com/kode4food/argyll/sdk/go/gen"
-	apiPackage     = "github.com/kode4food/argyll/engine/pkg/api"
-	stepPackage    = "github.com/kode4food/argyll/engine/pkg/step"
+	sdkPackage     = "github.com/argyll-systems/argyll/sdk/go"
+	codecPackage   = "github.com/argyll-systems/argyll/sdk/go/codec"
+	convertPackage = "github.com/argyll-systems/argyll/sdk/go/convert"
+	runtimePackage = "github.com/argyll-systems/argyll/sdk/go/gen"
+	apiPackage     = "github.com/argyll-systems/argyll/engine/pkg/api"
+	stepPackage    = "github.com/argyll-systems/argyll/engine/pkg/step"
 	contextPackage = "context"
 	httpPackage    = "net/http"
 	slogPackage    = "log/slog"

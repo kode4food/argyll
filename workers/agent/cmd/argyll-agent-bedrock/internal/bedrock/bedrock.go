@@ -17,8 +17,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/bedrockruntime/document"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockruntime/types"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
 )
 
 // Provider runs agent work through the model's verified Amazon Bedrock API

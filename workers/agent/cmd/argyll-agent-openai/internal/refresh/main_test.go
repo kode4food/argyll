@@ -9,9 +9,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	refresh "github.com/kode4food/argyll/workers/agent/cmd/argyll-agent-openai/internal/refresh"
-	"github.com/kode4food/argyll/workers/agent/internal/catalog"
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
+	refresh "github.com/argyll-systems/argyll/workers/agent/cmd/argyll-agent-openai/internal/refresh"
+	"github.com/argyll-systems/argyll/workers/agent/internal/catalog"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
 )
 
 const (

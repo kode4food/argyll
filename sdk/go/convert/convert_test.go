@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/sdk/go/convert"
+	"github.com/argyll-systems/argyll/sdk/go/convert"
 )
 
 type (

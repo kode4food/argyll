@@ -5,11 +5,11 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/step"
-	argyll "github.com/kode4food/argyll/sdk/go"
-	"github.com/kode4food/argyll/sdk/go/convert"
-	"github.com/kode4food/argyll/sdk/go/gen"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/step"
+	argyll "github.com/argyll-systems/argyll/sdk/go"
+	"github.com/argyll-systems/argyll/sdk/go/convert"
+	"github.com/argyll-systems/argyll/sdk/go/gen"
 )
 
 type (

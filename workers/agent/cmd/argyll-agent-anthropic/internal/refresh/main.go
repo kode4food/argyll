@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kode4food/argyll/workers/agent/internal/catalog"
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
+	"github.com/argyll-systems/argyll/workers/agent/internal/catalog"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
 )
 
 const (

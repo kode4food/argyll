@@ -10,7 +10,7 @@ import (
 	"google.golang.org/genai/interactions/models/interactions"
 	"google.golang.org/genai/interactions/models/operations"
 
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
 )
 
 // convo resends the whole conversation each turn, so nothing is stored by the provider

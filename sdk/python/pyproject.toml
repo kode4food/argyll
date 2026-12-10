@@ -44,8 +44,8 @@ dev = [
 
 [project.urls]
 Homepage = "https://www.argyll.app/"
-Documentation = "https://github.com/kode4food/argyll/tree/main/sdk/python"
-Repository = "https://github.com/kode4food/argyll"
+Documentation = "https://github.com/argyll-systems/argyll/tree/main/sdk/python"
+Repository = "https://github.com/argyll-systems/argyll"
 
 [tool.setuptools.packages.find]
 where = ["src"]

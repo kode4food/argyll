@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kode4food/timebox"
-	"github.com/kode4food/timebox/scheduler"
+	"github.com/argyll-systems/timebox"
+	"github.com/argyll-systems/timebox/scheduler"
 )
 
 type (

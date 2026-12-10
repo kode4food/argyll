@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/kode4food/argyll/mcp/internal/guidance"
+	"github.com/argyll-systems/argyll/mcp/internal/guidance"
 )
 
 func Guidance() string {

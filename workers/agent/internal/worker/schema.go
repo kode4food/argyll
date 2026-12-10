@@ -12,7 +12,7 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 // inliner replaces the internal references of one schema document with the schemas they name.

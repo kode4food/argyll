@@ -9,7 +9,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 // authorizationKey holds the Authorization header of the MCP request being served

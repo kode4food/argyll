@@ -9,8 +9,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/sdk/go/gen/internal/generator"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/sdk/go/gen/internal/generator"
 )
 
 func TestNames(t *testing.T) {
@@ -286,7 +286,7 @@ func TestWrapInference(t *testing.T) {
 }
 
 func TestStepContext(t *testing.T) {
-	src := "import \"github.com/kode4food/argyll/sdk/go\"\n" +
+	src := "import \"github.com/argyll-systems/argyll/sdk/go\"\n" +
 		"type Ctx = argyll.StepContext\n" +
 		"type Args struct { Order string `argyll:\"compensated:true\"` }\n" +
 		"//argyll:step\n//argyll:compensate Undo\n" +

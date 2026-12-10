@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kode4food/timebox/raft"
+	"github.com/argyll-systems/timebox/raft"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/cmd/argyll/internal/server"
-	"github.com/kode4food/argyll/engine/internal/assert/helpers"
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/cmd/argyll/internal/server"
+	"github.com/argyll-systems/argyll/engine/internal/assert/helpers"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 func TestCompensationCallbackIsPhaseSpecific(t *testing.T) {

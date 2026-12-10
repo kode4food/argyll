@@ -3,8 +3,8 @@ package openapi
 import (
 	openapi "github.com/getkin/kin-openapi/openapi3"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/mcp/openapi/argyll"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/mcp/openapi/argyll"
 )
 
 type (

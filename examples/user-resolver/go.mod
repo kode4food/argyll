@@ -1,15 +1,15 @@
-module github.com/kode4food/argyll/examples/user-resolver
+module github.com/argyll-systems/argyll/examples/user-resolver
 
-go 1.27.0
+go 1.27.4
 
 require (
-	github.com/kode4food/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4
-	github.com/kode4food/argyll/sdk/go v0.0.0-20261202113523-76a9e1b5fba4
+	github.com/argyll-systems/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4
+	github.com/argyll-systems/argyll/sdk/go v0.0.0-20261202113523-76a9e1b5fba4
 )
 
 require (
 	github.com/BurntSushi/toml v1.6.0 // indirect
-	github.com/kode4food/argex v0.1.13 // indirect
+	github.com/argyll-systems/argex v0.1.14-0.20261210090514-49b224f0cc86 // indirect
 	golang.org/x/exp/typeparams v0.0.0-20260824195058-e88cd73687aa // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect

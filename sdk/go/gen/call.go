@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"runtime/debug"
 
-	argyll "github.com/kode4food/argyll/sdk/go"
+	argyll "github.com/argyll-systems/argyll/sdk/go"
 )
 
 // PanicError carries a value recovered from a panicking step function

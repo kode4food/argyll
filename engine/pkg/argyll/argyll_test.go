@@ -6,14 +6,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kode4food/timebox"
-	"github.com/kode4food/timebox/memory"
+	"github.com/argyll-systems/timebox"
+	"github.com/argyll-systems/timebox/memory"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/argyll"
-	"github.com/kode4food/argyll/engine/pkg/step"
-	"github.com/kode4food/argyll/engine/pkg/step/builtins"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/argyll"
+	"github.com/argyll-systems/argyll/engine/pkg/step"
+	"github.com/argyll-systems/argyll/engine/pkg/step/builtins"
 )
 
 type compensateCall struct {

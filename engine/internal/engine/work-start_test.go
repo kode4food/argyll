@@ -8,12 +8,12 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/internal/assert/helpers"
-	"github.com/kode4food/argyll/engine/internal/assert/wait"
-	"github.com/kode4food/argyll/engine/internal/engine"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/flow"
-	"github.com/kode4food/argyll/engine/pkg/util"
+	"github.com/argyll-systems/argyll/engine/internal/assert/helpers"
+	"github.com/argyll-systems/argyll/engine/internal/assert/wait"
+	"github.com/argyll-systems/argyll/engine/internal/engine"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/flow"
+	"github.com/argyll-systems/argyll/engine/pkg/util"
 )
 
 func TestMemoizedParallelWork(t *testing.T) {

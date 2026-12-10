@@ -10,9 +10,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/cmd/argyll/internal/server"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/step/builtins"
+	"github.com/argyll-systems/argyll/engine/cmd/argyll/internal/server"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/step/builtins"
 )
 
 func TestAgentCapabilities(t *testing.T) {

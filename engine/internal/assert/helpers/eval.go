@@ -1,8 +1,8 @@
 package helpers
 
 import (
-	"github.com/kode4food/argyll/engine/internal/engine/script"
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/internal/engine/script"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 // Matcher returns a match evaluator backed by a new local script registry for use in tests that

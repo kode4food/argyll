@@ -8,8 +8,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/kode4food/argyll/engine/pkg/util"
-	"github.com/kode4food/argyll/engine/pkg/util/call"
+	"github.com/argyll-systems/argyll/engine/pkg/util"
+	"github.com/argyll-systems/argyll/engine/pkg/util/call"
 )
 
 type (

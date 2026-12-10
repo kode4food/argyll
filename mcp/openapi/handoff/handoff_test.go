@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kode4food/argyll/mcp/openapi/handoff"
+	"github.com/argyll-systems/argyll/mcp/openapi/handoff"
 )
 
 func TestGuidance(t *testing.T) {

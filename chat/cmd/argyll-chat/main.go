@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kode4food/argyll/chat"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/auth"
-	"github.com/kode4food/argyll/engine/pkg/step/builtins"
+	"github.com/argyll-systems/argyll/chat"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/auth"
+	"github.com/argyll-systems/argyll/engine/pkg/step/builtins"
 )
 
 const (

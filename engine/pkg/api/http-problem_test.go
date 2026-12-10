@@ -12,7 +12,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 const problemBodyLimit = 4 * 1024 // 4 KB

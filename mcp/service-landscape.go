@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/kode4food/argyll/mcp/openapi"
+	"github.com/argyll-systems/argyll/mcp/openapi"
 )
 
 type (

@@ -4,6 +4,18 @@
   "displayName": "Argyll",
   "displayNameHtml": "<div class=\"kc-logo-text\"><span>Argyll</span></div>",
   "loginTheme": "argyll",
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  },
   "bruteForceProtected": true,
   "roles": {
     "realm": [
@@ -111,10 +123,9 @@
       "realmRoles": ["operator"]
     },
     {
-      "username": "admin",
+      "username": {{ .Values.adminUser | mustToJson }},
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "${ARGYLL_ADMIN_PASSWORD}", "temporary": true }],
-      "requiredActions": ["UPDATE_PASSWORD"],
+      "credentials": [{ "type": "password", "value": "${ARGYLL_ADMIN_PASSWORD}", "temporary": false }],
       "realmRoles": ["admin"]
     }
   ]

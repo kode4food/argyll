@@ -5,9 +5,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/cmd/argyll/internal/app"
-	"github.com/kode4food/argyll/engine/pkg/config"
-	"github.com/kode4food/argyll/engine/pkg/step/builtins"
+	"github.com/argyll-systems/argyll/engine/cmd/argyll/internal/app"
+	"github.com/argyll-systems/argyll/engine/pkg/config"
+	"github.com/argyll-systems/argyll/engine/pkg/step/builtins"
 )
 
 func TestLoadConfig(t *testing.T) {

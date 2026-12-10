@@ -9,10 +9,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/workers/agent/cmd/argyll-agent-gemini/internal/gemini"
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
-	"github.com/kode4food/argyll/workers/agent/internal/workertest"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/workers/agent/cmd/argyll-agent-gemini/internal/gemini"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
+	"github.com/argyll-systems/argyll/workers/agent/internal/workertest"
 )
 
 const modelList = `{"models":[

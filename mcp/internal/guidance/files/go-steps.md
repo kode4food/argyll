@@ -1,8 +1,8 @@
 # Argyll Go SDK Step Patterns
 
 Imports:
-- github.com/kode4food/argyll/engine/pkg/api
-- github.com/kode4food/argyll/sdk/go
+- github.com/argyll-systems/argyll/engine/pkg/api
+- github.com/argyll-systems/argyll/sdk/go
 
 Hosted sync HTTP step:
 client.NewStep().WithName("Greeting").

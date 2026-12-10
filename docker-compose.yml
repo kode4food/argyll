@@ -4,14 +4,12 @@ x-step-env: &step-env
   ARGYLL_URL: http://gateway:8080
   ARGYLL_TOKEN_URL: http://keycloak:8080/auth/realms/argyll/protocol/openid-connect/token
   ARGYLL_CLIENT_ID: demo-services
-  ARGYLL_CLIENT_SECRET: argyll-demo-services-secret
 
 # Agent workers call the Argyll MCP server as the agent-workers service account
 x-agent-env: &agent-env
   ARGYLL_MCP_URL: http://mcp.tools:8071/mcp
   ARGYLL_TOKEN_URL: http://keycloak:8080/auth/realms/argyll/protocol/openid-connect/token
   ARGYLL_CLIENT_ID: agent-workers
-  ARGYLL_CLIENT_SECRET: argyll-demo-agent-secret
 
 x-agent-workers: &agent-workers "anthropic=http://agent-anthropic.workers:8070,bedrock=http://agent-bedrock.workers:8070,gemini=http://agent-gemini.workers:8070,*=http://agent-openai.workers:8070"
 
@@ -37,7 +35,19 @@ x-auth-env: &auth-env
 x-engine-account: &engine-account
   ARGYLL_TOKEN_URL: http://keycloak:8080/auth/realms/argyll/protocol/openid-connect/token
   ARGYLL_CLIENT_ID: argyll-engine
-  ARGYLL_CLIENT_SECRET: argyll-demo-engine-secret
+
+x-client-secret: &client-secret
+  entrypoint:
+    - /bin/sh
+    - -c
+    - export ARGYLL_CLIENT_SECRET="$$(cat /run/argyll/$$ARGYLL_CLIENT_ID)" && exec "$$@"
+    - client-secret
+  volumes:
+    - secrets:/run/argyll:ro
+
+x-secrets-ready: &secrets-ready
+  secrets:
+    condition: service_completed_successfully
 
 x-engine-env: &engine-env
   <<: [*auth-env, *engine-account]
@@ -50,12 +60,43 @@ x-engine-env: &engine-env
   RAFT_DATA_DIR: /data/argyll-raft
 
 services:
+  secrets:
+    image: alpine:latest
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        for id in argyll-engine agent-workers demo-services; do [ -s /run/argyll/$$id ] || tr -dc A-Za-z0-9 </dev/urandom | head -c 40 >/run/argyll/$$id; done;
+        if [ -z "$$ARGYLL_ADMIN_PASSWORD" ]; then
+        if [ "$$AUTH_PROVIDER" != none ]; then echo "Set ARGYLL_ADMIN_PASSWORD to the password for the first Argyll admin" >&2; exit 1; fi;
+        [ -s /run/argyll/admin-password ] || tr -dc A-Za-z0-9 </dev/urandom | head -c 40 >/run/argyll/admin-password;
+        fi
+    environment:
+      AUTH_PROVIDER: ${AUTH_PROVIDER:-oidc}
+      ARGYLL_ADMIN_PASSWORD: ${ARGYLL_ADMIN_PASSWORD:-}
+    volumes:
+      - secrets:/run/argyll
+    network_mode: none
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.1
+    depends_on: *secrets-ready
+    entrypoint:
+      - /bin/bash
+      - -c
+      - >-
+        export ARGYLL_ENGINE_SECRET="$$(</run/argyll/argyll-engine)"
+        ARGYLL_AGENT_SECRET="$$(</run/argyll/agent-workers)"
+        ARGYLL_SERVICES_SECRET="$$(</run/argyll/demo-services)"
+        ARGYLL_ADMIN_PASSWORD="$${ARGYLL_ADMIN_PASSWORD:-$$(</run/argyll/admin-password)}"
+        && export KC_BOOTSTRAP_ADMIN_PASSWORD="$$ARGYLL_ADMIN_PASSWORD"
+        && exec /opt/keycloak/bin/kc.sh "$$@"
+      - kc.sh
     command: ["start-dev", "--import-realm"]
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${ARGYLL_ADMIN_USER:-admin}
+      ARGYLL_ADMIN_USER: ${ARGYLL_ADMIN_USER:-admin}
+      ARGYLL_ADMIN_PASSWORD: ${ARGYLL_ADMIN_PASSWORD:-}
       KC_HOSTNAME: ${ARGYLL_PUBLIC_URL:-http://localhost:8080}/auth
       # The realm import fills its redirect URIs from this
       ARGYLL_PUBLIC_URL: ${ARGYLL_PUBLIC_URL:-http://localhost:8080}
@@ -66,6 +107,7 @@ services:
     volumes:
       - ./keycloak/argyll-realm.json:/opt/keycloak/data/import/argyll-realm.json:ro
       - ./keycloak/themes/argyll:/opt/keycloak/themes/argyll:ro
+      - secrets:/run/argyll:ro
     networks:
       - auth
     restart: unless-stopped
@@ -116,6 +158,9 @@ services:
     build:
       context: .
       dockerfile: engine/Dockerfile
+    <<: *client-secret
+    command: ["./argyll-engine"]
+    depends_on: *secrets-ready
     environment:
       <<: *engine-env
       API_HOST: engine-1.api
@@ -123,6 +168,7 @@ services:
       RAFT_ADDRESS: engine-1.raft:9701
     volumes:
       - data-1:/data
+      - secrets:/run/argyll:ro
     networks:
       edge: {}
       auth: {}
@@ -151,6 +197,9 @@ services:
     build:
       context: .
       dockerfile: engine/Dockerfile
+    <<: *client-secret
+    command: ["./argyll-engine"]
+    depends_on: *secrets-ready
     environment:
       <<: *engine-env
       API_HOST: engine-2.api
@@ -158,6 +207,7 @@ services:
       RAFT_ADDRESS: engine-2.raft:9701
     volumes:
       - data-2:/data
+      - secrets:/run/argyll:ro
     networks:
       edge: {}
       auth: {}
@@ -186,6 +236,9 @@ services:
     build:
       context: .
       dockerfile: engine/Dockerfile
+    <<: *client-secret
+    command: ["./argyll-engine"]
+    depends_on: *secrets-ready
     environment:
       <<: *engine-env
       API_HOST: engine-3.api
@@ -193,6 +246,7 @@ services:
       RAFT_ADDRESS: engine-3.raft:9701
     volumes:
       - data-3:/data
+      - secrets:/run/argyll:ro
     networks:
       edge: {}
       auth: {}
@@ -259,8 +313,12 @@ services:
       dockerfile: workers/agent/Dockerfile
       args:
         WORKER: argyll-agent-anthropic
+    <<: *client-secret
+    command: ["agent-worker"]
     depends_on:
-      - mcp
+      <<: *secrets-ready
+      mcp:
+        condition: service_started
     environment:
       <<: [*auth-env, *agent-env]
       HOST: agent-anthropic.workers
@@ -284,8 +342,12 @@ services:
       dockerfile: workers/agent/Dockerfile
       args:
         WORKER: argyll-agent-bedrock
+    <<: *client-secret
+    command: ["agent-worker"]
     depends_on:
-      - mcp
+      <<: *secrets-ready
+      mcp:
+        condition: service_started
     environment:
       <<: [*auth-env, *agent-env]
       HOST: agent-bedrock.workers
@@ -309,8 +371,12 @@ services:
       dockerfile: workers/agent/Dockerfile
       args:
         WORKER: argyll-agent-gemini
+    <<: *client-secret
+    command: ["agent-worker"]
     depends_on:
-      - mcp
+      <<: *secrets-ready
+      mcp:
+        condition: service_started
     environment:
       <<: [*auth-env, *agent-env]
       HOST: agent-gemini.workers
@@ -334,8 +400,12 @@ services:
       dockerfile: workers/agent/Dockerfile
       args:
         WORKER: argyll-agent-openai
+    <<: *client-secret
+    command: ["agent-worker"]
     depends_on:
-      - mcp
+      <<: *secrets-ready
+      mcp:
+        condition: service_started
     environment:
       <<: [*auth-env, *agent-env]
       HOST: agent-openai.workers
@@ -396,6 +466,8 @@ services:
     build:
       context: .
       dockerfile: examples/simple-step/Dockerfile
+    <<: *client-secret
+    command: ["./text-processor"]
     environment:
       <<: *step-env
       STEP_PORT: "8090"
@@ -417,6 +489,8 @@ services:
     build:
       context: .
       dockerfile: examples/user-resolver/Dockerfile
+    <<: *client-secret
+    command: ["./user-resolver"]
     environment:
       <<: *step-env
       STEP_PORT: "8091"
@@ -438,6 +512,8 @@ services:
     build:
       context: .
       dockerfile: examples/inventory-resolver/Dockerfile
+    <<: *client-secret
+    command: ["./inventory-resolver"]
     environment:
       <<: *step-env
       STEP_PORT: "8092"
@@ -459,6 +535,8 @@ services:
     build:
       context: .
       dockerfile: examples/order-creator/Dockerfile
+    <<: *client-secret
+    command: ["./order-creator"]
     environment:
       <<: *step-env
       STEP_PORT: "8093"
@@ -480,6 +558,8 @@ services:
     build:
       context: .
       dockerfile: examples/payment-processor/Dockerfile
+    <<: *client-secret
+    command: ["python", "-u", "main.py"]
     environment:
       <<: *step-env
       STEP_PORT: "8094"
@@ -501,6 +581,8 @@ services:
     build:
       context: .
       dockerfile: examples/stock-reservation/Dockerfile
+    <<: *client-secret
+    command: ["./stock-reservation"]
     environment:
       <<: *step-env
       STEP_PORT: "8095"
@@ -522,6 +604,8 @@ services:
     build:
       context: .
       dockerfile: examples/notification-sender/Dockerfile
+    <<: *client-secret
+    command: ["./notification-sender"]
     environment:
       <<: *step-env
       STEP_PORT: "8096"
@@ -568,6 +652,7 @@ networks:
     internal: true
 
 volumes:
+  secrets:
   data-1:
   data-2:
   data-3:

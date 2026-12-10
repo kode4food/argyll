@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/util"
-	"github.com/kode4food/argyll/mcp/openapi"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/util"
+	"github.com/argyll-systems/argyll/mcp/openapi"
 )
 
 func (s *Server) analyzeOpenAPIContract(

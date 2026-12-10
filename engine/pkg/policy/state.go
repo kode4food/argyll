@@ -1,6 +1,6 @@
 package policy
 
-import "github.com/kode4food/argyll/engine/pkg/api"
+import "github.com/argyll-systems/argyll/engine/pkg/api"
 
 // FlowTerminal reports whether a flow has reached an outcome state. Terminal flows should not start
 // more steps or work, though active work may still need to finish before deactivation

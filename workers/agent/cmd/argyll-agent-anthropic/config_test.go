@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/workers/agent/internal/anthropic"
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
+	"github.com/argyll-systems/argyll/workers/agent/internal/anthropic"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
 )
 
 func TestConfig(t *testing.T) {

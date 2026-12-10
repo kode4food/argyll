@@ -4,6 +4,18 @@
   "displayName": "Argyll",
   "displayNameHtml": "<div class=\"kc-logo-text\"><span>Argyll</span></div>",
   "loginTheme": "argyll",
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  },
   "roles": {
     "realm": [
       { "name": "reader", "description": "Read engine state" },
@@ -86,7 +98,7 @@
       "name": "Argyll engine",
       "description": "Service account the engine uses to call agent workers",
       "publicClient": false,
-      "secret": "argyll-demo-engine-secret",
+      "secret": "${ARGYLL_ENGINE_SECRET}",
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
@@ -97,7 +109,7 @@
       "name": "Argyll agent workers",
       "description": "Service account agent workers use to call the Argyll MCP server",
       "publicClient": false,
-      "secret": "argyll-demo-agent-secret",
+      "secret": "${ARGYLL_AGENT_SECRET}",
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
@@ -108,7 +120,7 @@
       "name": "Argyll demo Step services",
       "description": "Service account the example services use to register their Steps",
       "publicClient": false,
-      "secret": "argyll-demo-services-secret",
+      "secret": "${ARGYLL_SERVICES_SECRET}",
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
@@ -135,33 +147,9 @@
       "realmRoles": ["admin"]
     },
     {
-      "username": "reader",
+      "username": "${ARGYLL_ADMIN_USER}",
       "enabled": true,
-      "email": "reader@argyll.test",
-      "emailVerified": true,
-      "firstName": "Demo",
-      "lastName": "Reader",
-      "credentials": [{ "type": "password", "value": "reader", "temporary": false }],
-      "realmRoles": ["reader"]
-    },
-    {
-      "username": "operator",
-      "enabled": true,
-      "email": "operator@argyll.test",
-      "emailVerified": true,
-      "firstName": "Demo",
-      "lastName": "Operator",
-      "credentials": [{ "type": "password", "value": "operator", "temporary": false }],
-      "realmRoles": ["operator"]
-    },
-    {
-      "username": "admin",
-      "enabled": true,
-      "email": "admin@argyll.test",
-      "emailVerified": true,
-      "firstName": "Demo",
-      "lastName": "Admin",
-      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "credentials": [{ "type": "password", "value": "${ARGYLL_ADMIN_PASSWORD}", "temporary": false }],
       "realmRoles": ["admin"]
     }
   ]

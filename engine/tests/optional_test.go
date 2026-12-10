@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/internal/assert/helpers"
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/internal/assert/helpers"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 // TestOptionalInputsWithDefaults verifies that steps with optional inputs use default values when

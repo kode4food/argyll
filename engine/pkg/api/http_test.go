@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/kode4food/argyll/engine/internal/assert"
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/internal/assert"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 func TestCallbackSecret(t *testing.T) {

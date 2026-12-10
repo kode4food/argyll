@@ -5,9 +5,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/workers/agent/cmd/argyll-agent-bedrock/internal/bedrock"
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/workers/agent/cmd/argyll-agent-bedrock/internal/bedrock"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
 )
 
 func TestConfig(t *testing.T) {

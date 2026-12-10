@@ -6,10 +6,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/kode4food/lru"
+	"github.com/argyll-systems/lru"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 type (

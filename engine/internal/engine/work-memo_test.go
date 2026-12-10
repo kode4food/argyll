@@ -9,16 +9,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kode4food/timebox"
-	"github.com/kode4food/timebox/memory"
+	"github.com/argyll-systems/timebox"
+	"github.com/argyll-systems/timebox/memory"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/internal/assert/helpers"
-	"github.com/kode4food/argyll/engine/internal/assert/wait"
-	"github.com/kode4food/argyll/engine/internal/engine"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/config"
-	"github.com/kode4food/argyll/engine/pkg/flow"
+	"github.com/argyll-systems/argyll/engine/internal/assert/helpers"
+	"github.com/argyll-systems/argyll/engine/internal/assert/wait"
+	"github.com/argyll-systems/argyll/engine/internal/engine"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/config"
+	"github.com/argyll-systems/argyll/engine/pkg/flow"
 )
 
 type memoRejectBackend struct {

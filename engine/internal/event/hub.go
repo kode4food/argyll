@@ -5,12 +5,12 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/kode4food/caravan"
-	"github.com/kode4food/caravan/closer"
-	"github.com/kode4food/caravan/topic"
-	"github.com/kode4food/timebox"
+	"github.com/argyll-systems/caravan"
+	"github.com/argyll-systems/caravan/closer"
+	"github.com/argyll-systems/caravan/topic"
+	"github.com/argyll-systems/timebox"
 
-	"github.com/kode4food/argyll/engine/pkg/util"
+	"github.com/argyll-systems/argyll/engine/pkg/util"
 )
 
 type (

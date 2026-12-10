@@ -11,10 +11,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	refresh "github.com/kode4food/argyll/workers/agent/cmd/argyll-agent-bedrock/internal/refresh"
-	"github.com/kode4food/argyll/workers/agent/internal/catalog"
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	refresh "github.com/argyll-systems/argyll/workers/agent/cmd/argyll-agent-bedrock/internal/refresh"
+	"github.com/argyll-systems/argyll/workers/agent/internal/catalog"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
 )
 
 type offerRow struct {

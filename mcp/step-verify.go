@@ -1,6 +1,6 @@
 package mcp
 
-import "github.com/kode4food/argyll/engine/pkg/api"
+import "github.com/argyll-systems/argyll/engine/pkg/api"
 
 type (
 	semanticVerification struct {

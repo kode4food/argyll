@@ -1,6 +1,6 @@
 package plan
 
-import "github.com/kode4food/argyll/engine/pkg/api"
+import "github.com/argyll-systems/argyll/engine/pkg/api"
 
 // planSchemas copies the Catalog schemas of every Attribute name the planned Steps declare, so a
 // Flow keeps the schemas it started with

@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"maps"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/events"
-	"github.com/kode4food/argyll/engine/pkg/policy"
-	"github.com/kode4food/argyll/engine/pkg/util/call"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/events"
+	"github.com/argyll-systems/argyll/engine/pkg/policy"
+	"github.com/argyll-systems/argyll/engine/pkg/util/call"
 )
 
 type parentWork struct {

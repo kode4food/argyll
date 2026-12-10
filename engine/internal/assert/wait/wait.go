@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kode4food/timebox"
+	"github.com/argyll-systems/timebox"
 
-	"github.com/kode4food/argyll/engine/internal/event"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/events"
-	"github.com/kode4food/argyll/engine/pkg/util"
+	"github.com/argyll-systems/argyll/engine/internal/event"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/events"
+	"github.com/argyll-systems/argyll/engine/pkg/util"
 )
 
 type (

@@ -3,8 +3,8 @@ package engine
 import (
 	"log/slog"
 
-	"github.com/kode4food/argyll/engine/pkg/events"
-	"github.com/kode4food/argyll/engine/pkg/log"
+	"github.com/argyll-systems/argyll/engine/pkg/events"
+	"github.com/argyll-systems/argyll/engine/pkg/log"
 )
 
 // Stop gracefully shuts down the engine and closes the backend it opened

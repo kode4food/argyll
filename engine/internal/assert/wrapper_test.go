@@ -7,9 +7,9 @@ import (
 
 	testify "github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/internal/assert"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/config"
+	"github.com/argyll-systems/argyll/engine/internal/assert"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/config"
 )
 
 type mockGetter struct {

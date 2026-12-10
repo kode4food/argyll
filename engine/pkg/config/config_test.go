@@ -3,12 +3,12 @@ package config_test
 import (
 	"testing"
 
-	"github.com/kode4food/timebox"
+	"github.com/argyll-systems/timebox"
 	testify "github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/internal/assert"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/config"
+	"github.com/argyll-systems/argyll/engine/internal/assert"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/config"
 )
 
 func TestConfigValidation(t *testing.T) {

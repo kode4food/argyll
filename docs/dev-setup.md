@@ -4,6 +4,8 @@ This guide covers the local development loop for the goal-driven orchestrator, U
 
 ## Docker Compose (recommended)
 
+Copy `.env.example` to `.env`, or add its lines to an existing `.env`, and set `ARGYLL_ADMIN_PASSWORD`. Then start the stack:
+
 ```bash
 docker compose up
 ```
@@ -13,7 +15,7 @@ Everything is served from http://localhost:8080:
 - UI at `/`
 - Argyll engine at `/engine`
 - Chat service at `/chat`
-- Keycloak at `/auth`, with demo users `reader`, `operator`, and `admin` whose passwords match their names
+- Keycloak at `/auth`, with the first admin from `.env`
 
 It also starts:
 
@@ -22,11 +24,13 @@ It also starts:
 
 Each service reaches only the services it uses, matching the Kubernetes chart's network policies. The gateway is the entry point, and the example step services reach the engine through it too.
 
-Docker Compose enables Keycloak authentication by default. Sign in through Keycloak to use the UI. Run `AUTH_PROVIDER=none docker compose up` to disable authentication for local development.
+Docker Compose enables Keycloak authentication by default. Sign in through Keycloak to use the UI. Run `AUTH_PROVIDER=none docker compose up` to disable authentication for local development. That command starts without `ARGYLL_ADMIN_PASSWORD`.
+
+With authentication on, Compose starts once `ARGYLL_ADMIN_PASSWORD` is set, in `.env` or the shell. `ARGYLL_ADMIN_USER` names the admin and defaults to `admin`. Keycloak creates that admin, in the Argyll realm and the Keycloak admin console, when it first creates the realm. Sign in as the admin to add people and give them the `reader`, `operator`, or `admin` role.
 
 Set `ARGYLL_PUBLIC_URL` to the address people use to reach the stack, such as `https://argyll.example.com`. It sets Keycloak's public address, the token issuer the services accept, and the UI's sign-in redirect. Keycloak reads it when it first creates the realm. To change the address afterward, update the `argyll-web` client's redirect URI in the Keycloak admin console.
 
-The examples use the `demo-services` service account. The engine uses `argyll-engine` to dispatch work, and the Agent workers use `agent-workers` to call MCP. The MCP server forwards the caller's token to the engine.
+The examples use the `demo-services` service account. The engine uses `argyll-engine` to dispatch work, and the Agent workers use `agent-workers` to call MCP. The MCP server forwards the caller's token to the engine. Compose generates each service account's secret on its first start and keeps them in the `secrets` volume.
 
 Before upgrading a deployment that issued callback URLs without secrets, stop starting new Flows and let outstanding async work settle. Previously issued URLs lack the secret required by the upgraded callback route.
 

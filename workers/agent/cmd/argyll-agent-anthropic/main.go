@@ -4,9 +4,9 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/kode4food/argyll/engine/pkg/log"
-	"github.com/kode4food/argyll/workers/agent/internal/anthropic"
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
+	"github.com/argyll-systems/argyll/engine/pkg/log"
+	"github.com/argyll-systems/argyll/workers/agent/internal/anthropic"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
 )
 
 const exitFailed = 1

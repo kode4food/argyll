@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/mcp"
+	"github.com/argyll-systems/argyll/mcp"
 )
 
 func TestSDKGuidance(t *testing.T) {

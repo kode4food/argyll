@@ -3,12 +3,12 @@ package argyll
 import (
 	"time"
 
-	"github.com/kode4food/argyll/engine/internal/engine"
-	"github.com/kode4food/argyll/engine/internal/engine/script"
-	"github.com/kode4food/argyll/engine/internal/event"
-	"github.com/kode4food/argyll/engine/pkg/config"
-	"github.com/kode4food/argyll/engine/pkg/step"
-	"github.com/kode4food/argyll/engine/pkg/step/builtins"
+	"github.com/argyll-systems/argyll/engine/internal/engine"
+	"github.com/argyll-systems/argyll/engine/internal/engine/script"
+	"github.com/argyll-systems/argyll/engine/internal/event"
+	"github.com/argyll-systems/argyll/engine/pkg/config"
+	"github.com/argyll-systems/argyll/engine/pkg/step"
+	"github.com/argyll-systems/argyll/engine/pkg/step/builtins"
 )
 
 type (

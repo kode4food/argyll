@@ -14,7 +14,7 @@ import (
 	"github.com/go-jose/go-jose/v4/jwt"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/auth"
+	"github.com/argyll-systems/argyll/engine/pkg/auth"
 )
 
 type identityProvider struct {

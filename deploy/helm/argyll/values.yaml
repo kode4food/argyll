@@ -2,11 +2,16 @@
 # sign in only over HTTPS, or over plain HTTP on localhost
 publicUrl: ""
 
+# The first Argyll admin, who signs in to Argyll and the Keycloak admin console and adds everyone
+# else. adminPassword is required unless keycloak.existingSecret holds it. Applied at install
+adminUser: admin
+adminPassword: ""
+
 # The cluster's DNS domain, which the gateway needs for full service names
 clusterDomain: cluster.local
 
 image:
-  registry: ghcr.io/kode4food
+  registry: ghcr.io/argyll-systems
   # Defaults to the chart's appVersion
   tag: ""
   pullPolicy: IfNotPresent
@@ -95,8 +100,8 @@ keycloak:
   # The local port operators forward to reach the admin console, which the gateway keeps private.
   # Applied at install
   adminPort: 8180
-  # Secret with admin-password, argyll-admin-password, engine-client-secret, agent-client-secret.
-  # Generated and kept across upgrades when empty
+  # Secret with argyll-admin-password, engine-client-secret, agent-client-secret. Generated from
+  # adminPassword and kept across upgrades when empty
   existingSecret: ""
   resources: {}
   database:

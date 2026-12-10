@@ -8,12 +8,12 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/internal/assert/helpers"
-	"github.com/kode4food/argyll/engine/internal/assert/wait"
-	"github.com/kode4food/argyll/engine/internal/engine/scheduler"
-	"github.com/kode4food/argyll/engine/internal/event"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/flow"
+	"github.com/argyll-systems/argyll/engine/internal/assert/helpers"
+	"github.com/argyll-systems/argyll/engine/internal/assert/wait"
+	"github.com/argyll-systems/argyll/engine/internal/engine/scheduler"
+	"github.com/argyll-systems/argyll/engine/internal/event"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/flow"
 )
 
 func TestIncompleteWorkFails(t *testing.T) {

@@ -8,10 +8,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/chat/contract"
-	"github.com/kode4food/argyll/engine/pkg/auth"
-	"github.com/kode4food/argyll/engine/pkg/step/builtins"
-	"github.com/kode4food/argyll/workers/agent/internal/worker"
+	"github.com/argyll-systems/argyll/chat/contract"
+	"github.com/argyll-systems/argyll/engine/pkg/auth"
+	"github.com/argyll-systems/argyll/engine/pkg/step/builtins"
+	"github.com/argyll-systems/argyll/workers/agent/internal/worker"
 )
 
 // tokenRoles authenticates a bearer token as a caller holding the mapped Role

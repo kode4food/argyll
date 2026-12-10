@@ -3,7 +3,7 @@ package mcp
 import (
 	"slices"
 
-	"github.com/kode4food/argyll/engine/pkg/util"
+	"github.com/argyll-systems/argyll/engine/pkg/util"
 )
 
 func sharedStrings[S ~string](a, b []S) []S {

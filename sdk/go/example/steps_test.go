@@ -10,15 +10,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kode4food/timebox"
-	"github.com/kode4food/timebox/memory"
+	"github.com/argyll-systems/timebox"
+	"github.com/argyll-systems/timebox/memory"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	embedded "github.com/kode4food/argyll/engine/pkg/argyll"
-	argyll "github.com/kode4food/argyll/sdk/go"
-	"github.com/kode4food/argyll/sdk/go/example"
-	"github.com/kode4food/argyll/sdk/go/gen"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	embedded "github.com/argyll-systems/argyll/engine/pkg/argyll"
+	argyll "github.com/argyll-systems/argyll/sdk/go"
+	"github.com/argyll-systems/argyll/sdk/go/example"
+	"github.com/argyll-systems/argyll/sdk/go/gen"
 )
 
 func TestSyncStep(t *testing.T) {

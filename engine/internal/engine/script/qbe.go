@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 // QBESelector returns an Argyll Expressions match script for a query by example A Step matches when

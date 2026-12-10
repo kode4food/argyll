@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/sdk/go/codec"
+	"github.com/argyll-systems/argyll/sdk/go/codec"
 )
 
 type (

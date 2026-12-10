@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	argyll "github.com/kode4food/argyll/sdk/go"
-	"github.com/kode4food/argyll/sdk/go/gen"
+	argyll "github.com/argyll-systems/argyll/sdk/go"
+	"github.com/argyll-systems/argyll/sdk/go/gen"
 )
 
 func TestPanicErrorUnwraps(t *testing.T) {

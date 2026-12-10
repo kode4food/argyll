@@ -5,9 +5,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/flow"
-	"github.com/kode4food/argyll/engine/pkg/util/call"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/flow"
+	"github.com/argyll-systems/argyll/engine/pkg/util/call"
 )
 
 func TestDefaultOptions(t *testing.T) {

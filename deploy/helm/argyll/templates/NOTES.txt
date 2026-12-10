@@ -17,18 +17,14 @@ only where the network keeps everyone else out.
 {{- end }}
 {{- if and .Values.auth.enabled .Values.keycloak.enabled }}
 
-Sign in as "admin" with this one-time password, then choose your own:
-
-  kubectl get secret -n {{ .Release.Namespace }} {{ include "argyll.keycloakSecret" . }} -o jsonpath='{.data.argyll-admin-password}' | base64 -d
+Sign in as {{ .Values.adminUser | quote }} with the admin password you chose.
 
 Add people and give them the reader, operator, or admin role in the Keycloak admin console,
 which the gateway keeps private. Forward it to this machine:
 
   kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "argyll.name" (dict "root" . "component" "keycloak") }} {{ .Values.keycloak.adminPort }}:8080
 
-Then open {{ include "argyll.keycloakAdminUrl" . }}/auth/admin and sign in as "admin" with:
-
-  kubectl get secret -n {{ .Release.Namespace }} {{ include "argyll.keycloakSecret" . }} -o jsonpath='{.data.admin-password}' | base64 -d
+Then open {{ include "argyll.keycloakAdminUrl" . }}/auth/admin and sign in as {{ .Values.adminUser | quote }} with the same password.
 {{- end }}
 {{- if not (include "argyll.agentWorkers" .) }}
 

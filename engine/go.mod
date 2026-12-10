@@ -1,18 +1,18 @@
-module github.com/kode4food/argyll/engine
+module github.com/argyll-systems/argyll/engine
 
-go 1.27.0
+go 1.27.4
 
 require (
 	github.com/Shopify/go-lua v0.0.0-20261007132305-3f823f845ff9
+	github.com/argyll-systems/argex v0.1.14-0.20261210090514-49b224f0cc86
+	github.com/argyll-systems/caravan v0.0.0-20261210090517-707d092928bd
+	github.com/argyll-systems/lru v0.0.0-20261210090512-4e213e6b4e89
+	github.com/argyll-systems/timebox v0.5.1-0.20261210091331-460a41d6fd9f
 	github.com/coreos/go-oidc/v3 v3.21.0
 	github.com/gin-contrib/slog v1.2.5
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/gorilla/websocket v1.5.3
-	github.com/kode4food/argex v0.1.13
-	github.com/kode4food/caravan v0.0.0-20261110162553-22d42e0829c8
-	github.com/kode4food/lru v0.0.0-20261011080515-d1c90c62daee
-	github.com/kode4food/timebox v0.5.1-0.20261128131043-72725bb74336
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/oauth2 v0.38.0

@@ -1,9 +1,9 @@
 package events
 
 import (
-	"github.com/kode4food/timebox"
+	"github.com/argyll-systems/timebox"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 // MakeAppliers converts an api.EventType applier map to timebox types

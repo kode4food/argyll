@@ -1,11 +1,11 @@
-module github.com/kode4food/argyll/mcp
+module github.com/argyll-systems/argyll/mcp
 
-go 1.27.0
+go 1.27.4
 
 require (
+	github.com/argyll-systems/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4
 	github.com/getkin/kin-openapi v0.153.0
 	github.com/google/jsonschema-go v0.4.3
-	github.com/kode4food/argyll/engine v0.0.0-20261202113523-76a9e1b5fba4
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/stretchr/testify v1.12.1
@@ -14,10 +14,10 @@ require (
 
 require (
 	github.com/BurntSushi/toml v1.6.0 // indirect
+	github.com/argyll-systems/argex v0.1.14-0.20261210090514-49b224f0cc86 // indirect
 	github.com/coreos/go-oidc/v3 v3.21.0 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.9 // indirect
 	github.com/go-openapi/jsonpointer v1.0.3 // indirect
-	github.com/kode4food/argex v0.1.13 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect

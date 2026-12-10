@@ -4,10 +4,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/events"
-	"github.com/kode4food/argyll/engine/pkg/policy"
-	"github.com/kode4food/argyll/engine/pkg/util"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/events"
+	"github.com/argyll-systems/argyll/engine/pkg/policy"
+	"github.com/argyll-systems/argyll/engine/pkg/util"
 )
 
 const localDispatchBackoff = 1 * time.Second

@@ -3,13 +3,13 @@
 ## Install
 
 ```bash
-go get github.com/kode4food/argyll/sdk/go
+go get github.com/argyll-systems/argyll/sdk/go
 ```
 
 Write an ordinary function, mark it as a Step, and generate its contract and HTTP adapter:
 
 ```go
-//go:generate go run github.com/kode4food/argyll/sdk/go/gen/cmd/argyll-gen ./...
+//go:generate go run github.com/argyll-systems/argyll/sdk/go/gen/cmd/argyll-gen ./...
 
 type (
 	GreetArgs struct {
@@ -37,7 +37,7 @@ Fields tagged `role:meta` or `role:feed` use the Attribute name as the metadata 
 For a standalone `package main`, pass `-server` before the package pattern to generate a minimal `main` function that registers and serves the steps. Generated servers log each step invocation with `slog`:
 
 ```go
-//go:generate go run github.com/kode4food/argyll/sdk/go/gen/cmd/argyll-gen -server .
+//go:generate go run github.com/argyll-systems/argyll/sdk/go/gen/cmd/argyll-gen -server .
 ```
 
 Normal generation also runs the same functions inside an embedded engine: install `ArgyllEmbeddedHandlers()` among the engine's handlers and register `ArgyllEmbeddedSteps()`. The generated handlers pass values straight between the engine and your function, in memory. Each Step's embedded type is its ID unless `//argyll:embed <type>` names one, and every Step registered with that type runs on the same function.

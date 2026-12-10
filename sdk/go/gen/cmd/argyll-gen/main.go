@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/kode4food/argyll/sdk/go/gen/internal/generator"
+	"github.com/argyll-systems/argyll/sdk/go/gen/internal/generator"
 )
 
 func main() {

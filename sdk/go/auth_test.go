@@ -12,8 +12,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	argyll "github.com/kode4food/argyll/sdk/go"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	argyll "github.com/argyll-systems/argyll/sdk/go"
 )
 
 func TestServiceAccountToken(t *testing.T) {

@@ -11,7 +11,7 @@ import (
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/mcp"
+	"github.com/argyll-systems/argyll/mcp"
 )
 
 func TestNormalizedStepDiff(t *testing.T) {

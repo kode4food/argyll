@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/kode4food/argyll/engine/cmd/argyll-agent-check/internal/check"
+	"github.com/argyll-systems/argyll/engine/cmd/argyll-agent-check/internal/check"
 )
 
 const (

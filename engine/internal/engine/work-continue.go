@@ -4,10 +4,10 @@ import (
 	"math"
 	"time"
 
-	"github.com/kode4food/timebox"
+	"github.com/argyll-systems/timebox"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/policy"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/policy"
 )
 
 type backoffCalculator func(baseDelay int64, retryCount int) int64

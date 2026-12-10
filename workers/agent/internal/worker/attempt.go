@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kode4food/argex"
+	"github.com/argyll-systems/argex"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 type stepSchemas struct {

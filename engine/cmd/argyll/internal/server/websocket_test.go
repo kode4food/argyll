@@ -10,16 +10,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/argyll-systems/timebox"
 	"github.com/gorilla/websocket"
-	"github.com/kode4food/timebox"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/cmd/argyll/internal/server"
-	"github.com/kode4food/argyll/engine/internal/assert/helpers"
-	"github.com/kode4food/argyll/engine/internal/engine/scheduler"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/auth"
-	"github.com/kode4food/argyll/engine/pkg/events"
+	"github.com/argyll-systems/argyll/engine/cmd/argyll/internal/server"
+	"github.com/argyll-systems/argyll/engine/internal/assert/helpers"
+	"github.com/argyll-systems/argyll/engine/internal/engine/scheduler"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/auth"
+	"github.com/argyll-systems/argyll/engine/pkg/events"
 )
 
 type (

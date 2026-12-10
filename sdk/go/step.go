@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/util"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/util"
 )
 
 // Step is a builder for creating and configuring flow steps. It provides an API for defining step

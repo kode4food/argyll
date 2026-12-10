@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/pkg/auth"
+	"github.com/argyll-systems/argyll/engine/pkg/auth"
 )
 
 type staticAuth struct {

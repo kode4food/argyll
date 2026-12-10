@@ -19,8 +19,8 @@ COPY examples/inventory-resolver/main.go examples/inventory-resolver/*.schema.js
 
 # Download dependencies
 WORKDIR /build/examples/inventory-resolver
-RUN go mod edit -replace github.com/kode4food/argyll/engine=../../engine
-RUN go mod edit -replace github.com/kode4food/argyll/sdk/go=../../sdk/go
+RUN go mod edit -replace github.com/argyll-systems/argyll/engine=../../engine
+RUN go mod edit -replace github.com/argyll-systems/argyll/sdk/go=../../sdk/go
 ENV GOFLAGS=-mod=mod
 RUN go mod download
 

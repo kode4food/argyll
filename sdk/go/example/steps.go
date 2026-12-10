@@ -4,7 +4,7 @@ package example
 import (
 	"errors"
 
-	argyll "github.com/kode4food/argyll/sdk/go"
+	argyll "github.com/argyll-systems/argyll/sdk/go"
 )
 
 type (

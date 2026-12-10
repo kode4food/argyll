@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kode4food/caravan/closer"
-	"github.com/kode4food/timebox"
+	"github.com/argyll-systems/caravan/closer"
+	"github.com/argyll-systems/timebox"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/internal/event"
+	"github.com/argyll-systems/argyll/engine/internal/event"
 )
 
 const (

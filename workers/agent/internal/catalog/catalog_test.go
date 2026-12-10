@@ -11,7 +11,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/workers/agent/internal/catalog"
+	"github.com/argyll-systems/argyll/workers/agent/internal/catalog"
 )
 
 func TestFetch(t *testing.T) {

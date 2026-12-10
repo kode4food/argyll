@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kode4food/timebox/raft"
+	"github.com/argyll-systems/timebox/raft"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kode4food/argyll/engine/cmd/argyll/internal/app"
-	"github.com/kode4food/argyll/engine/internal/engine"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/config"
+	"github.com/argyll-systems/argyll/engine/cmd/argyll/internal/app"
+	"github.com/argyll-systems/argyll/engine/internal/engine"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/config"
 )
 
 func TestStartInvalidRaftConfig(t *testing.T) {

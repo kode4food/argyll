@@ -52,7 +52,7 @@ info:
   version: 1.0.0
   contact:
     name: Argyll Engine
-    url: https://github.com/kode4food/argyll
+    url: https://github.com/argyll-systems/argyll
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html

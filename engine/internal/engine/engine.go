@@ -7,15 +7,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kode4food/timebox"
+	"github.com/argyll-systems/timebox"
 
-	"github.com/kode4food/argyll/engine/internal/engine/scheduler"
-	"github.com/kode4food/argyll/engine/internal/engine/script"
-	"github.com/kode4food/argyll/engine/internal/event"
-	"github.com/kode4food/argyll/engine/pkg/api"
-	"github.com/kode4food/argyll/engine/pkg/config"
-	"github.com/kode4food/argyll/engine/pkg/events"
-	"github.com/kode4food/argyll/engine/pkg/step"
+	"github.com/argyll-systems/argyll/engine/internal/engine/scheduler"
+	"github.com/argyll-systems/argyll/engine/internal/engine/script"
+	"github.com/argyll-systems/argyll/engine/internal/event"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/config"
+	"github.com/argyll-systems/argyll/engine/pkg/events"
+	"github.com/argyll-systems/argyll/engine/pkg/step"
 )
 
 type (

@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	argyll "github.com/kode4food/argyll/sdk/go"
+	argyll "github.com/argyll-systems/argyll/sdk/go"
 )
 
 func TestNewFlowID(t *testing.T) {

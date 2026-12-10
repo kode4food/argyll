@@ -7,8 +7,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/kode4food/argyll/engine/cmd/argyll/internal/app"
-	"github.com/kode4food/argyll/engine/pkg/log"
+	"github.com/argyll-systems/argyll/engine/cmd/argyll/internal/app"
+	"github.com/argyll-systems/argyll/engine/pkg/log"
 )
 
 func main() {

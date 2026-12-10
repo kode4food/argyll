@@ -4,7 +4,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/kode4food/argyll/engine/pkg/api"
+	"github.com/argyll-systems/argyll/engine/pkg/api"
 )
 
 // planFeeds selects the Feeds a plan reads or folds into, and resolves each Feed's Space into the
